@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Sovereignty Challenge</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚓</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#f2c75c;--navy:#0a1a2f;--ink:#06101f;--paper:#f3e6c4;--head:'Cinzel','Trajan Pro',Georgia,serif;--body:system-ui,-apple-system,'Segoe UI','Hiragino Kaku Gothic ProN','Noto Sans JP',Meiryo,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--ink);color:#f4efe2;font-family:var(--body);touch-action:manipulation}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#app{position:fixed;inset:0;display:flex}
+#stage{position:relative;flex:1;min-width:0;min-height:0;overflow:hidden;background:linear-gradient(#18365f,#d9955a 45%,#0b2c45 46%,#061423)}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.nogl #scene{display:none}
+#tags{position:absolute;inset:0;pointer-events:none}
+.tag{position:absolute;transform:translate(-50%,-100%);font-size:11px;font-weight:800;letter-spacing:.04em;padding:2px 8px;border-radius:3px;white-space:nowrap;border:1px solid #fff9;box-shadow:0 2px 8px #0008}
+.tag.mine{background:#1455c0e6}.tag.theirs{background:#b01e23e6}.tag.other{background:#33503ae6}
+#top{position:absolute;left:0;right:0;top:0;padding:8px;display:none;pointer-events:none}
+#meters{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.meter{position:relative;background:linear-gradient(#0d2340ee,#071427ee);border:1px solid var(--gold);border-radius:6px;padding:4px 8px 6px;font-size:10px;font-weight:800;letter-spacing:.03em;box-shadow:0 3px 10px #0007}
+.meter i{font-style:normal;color:#cbb988;font-weight:600}
+.meter em{position:absolute;right:8px;bottom:2px;font:800 13px var(--head);font-style:normal;color:var(--gold)}
+.bar{height:7px;background:#000a;border-radius:4px;margin:4px 28px 0 0;overflow:hidden}
+.bar b{display:block;height:100%;transition:width 1s}
+.m-tension b{background:linear-gradient(90deg,#f5b82e,#e8262b)}.m-trust b{background:#35c9a0}.m-sov b{background:#4d93ff}.m-econ b{background:#e9c046}
+.meter u{position:absolute;right:6px;top:100%;text-decoration:none;font-size:15px;font-weight:900;text-shadow:0 1px 3px #000,0 0 8px #000;animation:rise 2.6s forwards}
+.up{color:#6dffae}.down{color:#ff8585}
+@keyframes rise{0%{opacity:0;transform:translateY(-8px)}15%,75%{opacity:1;transform:translateY(2px)}100%{opacity:0;transform:translateY(14px)}}
+#alert{display:inline-block;margin-top:6px;font:900 12px var(--head);letter-spacing:.14em;padding:3px 12px;border-radius:3px;border:1px solid #fff8}
+.lv1{background:#146c4ccc}.lv2{background:#a87a0ccc}.lv3{background:#c0501ae6}.lv4{background:#c1121f;animation:pulse .7s infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 22px 6px #ff2a2a}}
+#map{position:absolute;left:8px;bottom:8px;width:clamp(130px,26%,230px);border:3px solid #8a6a2f;border-radius:9px;box-shadow:0 6px 18px #000a;display:none;line-height:0;pointer-events:none}
+#map text{font-family:var(--body);font-weight:800}
+.blip{animation:blip 1s infinite alternate}@keyframes blip{to{opacity:.25}}
+.round{position:absolute;bottom:8px;width:40px;height:40px;border-radius:50%;border:1px solid var(--gold);background:#071427d0;color:#fff;font-size:17px;z-index:3}
+#mute{right:8px}#menu{right:54px;display:none}
+#title-card{position:absolute;left:0;right:0;top:38%;text-align:center;pointer-events:none;opacity:0;font-family:var(--head);text-shadow:0 3px 12px #000}
+#title-card small{display:block;color:var(--gold);letter-spacing:.3em;font-size:13px}
+#title-card b{display:block;font-size:clamp(20px,3.6vw,40px);border-block:2px solid var(--gold);margin:6px 8%;padding:6px;background:linear-gradient(90deg,#0000,#071427cc,#0000)}
+#title-card.show{animation:tc 2.6s forwards}
+@keyframes tc{0%{opacity:0;transform:scale(1.25)}15%,75%{opacity:1;transform:none}100%{opacity:0}}
+.redflash #stage::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 90px 30px #ff1d1d;pointer-events:none}
+#panel{display:none;flex:0 0 clamp(340px,37%,470px);overflow-y:auto;background:linear-gradient(165deg,#10294a,#071427 70%);border-left:4px solid #8a6a2f;box-shadow:inset 3px 0 0 var(--gold);padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
+#card{animation:in .4s ease-out}@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.kicker{font:700 11px var(--head);letter-spacing:.18em;color:var(--gold)}
+h2{font:900 clamp(19px,2.2vw,25px) var(--head);margin:4px 0 8px;line-height:1.25}
+ruby{white-space:nowrap;ruby-align:center}
+ruby rt{ruby-align:center;font-size:.62em;color:#ffd98a;font-weight:500}
+.story{font-size:16px;line-height:1.95}
+.news{margin-top:8px;font-size:13px;line-height:1.9;background:var(--paper);color:#33240d;padding:6px 10px;border-radius:4px}
+.news rt{color:#8a4b0a}
+.q{font-weight:800;margin:10px 0 8px;color:#9fdcff;line-height:1.8}
+.options{display:grid;gap:9px}
+.opt{display:flex;gap:11px;align-items:center;text-align:left;color:#fff;background:linear-gradient(#1d4272,#133055);border:1px solid #6f8fb8;border-radius:8px;padding:9px 12px;font-size:15px;line-height:1.75;box-shadow:0 4px 0 #040c18;transition:transform .1s}
+.opt:hover{border-color:var(--gold);transform:translateX(3px)}
+.opt:active{transform:translateY(3px);box-shadow:none}
+.opt>b{flex:0 0 32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 16px var(--head);background:radial-gradient(circle at 35% 30%,#ffe9a8,#b8862b);color:#241603}
+.opt.hot{border-color:#e8694a;background:linear-gradient(#5a2430,#33131d)}
+.hint{font-size:11px;color:#9db0c8;margin-top:12px;line-height:1.6}
+.chose{margin:8px 0 10px;font-size:13px;color:#c8d6ea;border-left:3px solid var(--gold);padding-left:9px;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chips span{font-size:11px;font-weight:800;background:#0008;border:1px solid currentColor;border-radius:20px;padding:3px 9px}
+.why{display:block;font-size:12px;color:#cbb988;margin:8px 0}
+.why span{display:block;color:#fff;margin-top:4px;font-size:14px}
+textarea{width:100%;margin-top:4px;font:15px var(--body);border-radius:6px;border:1px solid #6f8fb8;background:#fffaf0;color:#222;padding:6px 8px;resize:vertical}
+.go,.big{display:block;width:100%;margin-top:10px;font:900 16px var(--head);letter-spacing:.05em;color:#241603;background:linear-gradient(#ffe39a,#d39a2c);border:0;border-radius:8px;padding:13px;box-shadow:0 5px 0 #6d4a10}
+.go:disabled{filter:grayscale(.8) brightness(.7)}
+.go.hot{background:linear-gradient(#ff7a5c,#c1121f);color:#fff;box-shadow:0 5px 0 #5a0509}
+.playing #panel,.playing #top,.playing #map{display:block}.playing #menu{display:block}
+#title{position:fixed;inset:0;display:flex;flex-direction:column;overflow-y:auto;padding:20px 16px;text-align:center;background:radial-gradient(ellipse at center,#0000 25%,#040b16c0);z-index:2}
+.playing #title,.reporting #title{display:none}
+#title>div{margin:auto;max-width:620px;width:100%}
+h1{font:900 clamp(30px,6.4vw,62px) var(--head);line-height:1.12;background:linear-gradient(#fff6d0,#f2c75c 55%,#a8731c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 2px #000) drop-shadow(0 0 22px #000a)}
+.lead{font-weight:700;margin:14px 0;text-shadow:0 2px 8px #000,0 0 4px #000;line-height:1.7}
+.big{max-width:360px;margin:12px auto}
+#chapters{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+#chapters button{width:36px;height:36px;border-radius:6px;border:1px solid var(--gold);background:#071427cc;color:var(--gold);font:700 15px var(--head)}
+.small{font-size:12px;margin-top:14px;text-shadow:0 1px 5px #000}
+#report{display:none;position:fixed;inset:0;overflow-y:auto;padding:20px 14px 70px;background:#040b1699;z-index:2}
+.reporting #report{display:block}
+#sheet{max-width:720px;margin:auto;background:var(--paper);color:#2c1e08;border-radius:10px;border:5px double #8a6a2f;padding:22px;line-height:1.6;box-shadow:0 20px 60px #000b}
+#sheet h1{background:none;color:#5a1d12;filter:none;font-size:clamp(24px,5vw,40px)}
+#sheet .kicker{color:#8a5a10}
+#sheet h3{font-family:var(--head);border-bottom:2px solid #8a6a2f;margin:18px 0 8px}
+#sheet ul,#sheet ol{padding-left:18px}#sheet ol{list-style:none;padding:0}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px;text-align:center}
+.scores div{border:1px solid #8a6a2f;border-radius:6px;padding:6px;font-size:11px;font-weight:800}
+.scores strong{display:block;font:900 26px var(--head)}
+.entry{margin:10px 0;break-inside:avoid}.entry li{margin:4px 0;font-size:14px}.entry small{display:block;color:#6b5428;font-size:12px}
+.mywhy{font-size:14px;font-style:italic;border-left:3px solid #8a6a2f;padding-left:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.row .big{flex:1;min-width:150px;margin:0;font-size:13px}
+@media (orientation:portrait){
+ #app{flex-direction:column}
+ #stage{flex:1 1 40%}
+ #panel{flex:0 0 56%;border-left:0;border-top:4px solid #8a6a2f;box-shadow:inset 0 3px 0 var(--gold)}
+ #meters{grid-template-columns:repeat(2,1fr)}
+ #map{width:132px}
+ #title-card{top:52%}
+}
+@media (max-height:520px) and (orientation:landscape){.meter{padding:2px 6px 3px;font-size:8px}.meter i{display:none}#map{width:120px}#alert{font-size:9px}}
+@media (max-width:600px){.story{font-size:15px}.opt{font-size:14px}.meter{font-size:9px}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important}#title-card.show{animation:none}}
+@media print{
+ html,body{height:auto;overflow:visible;background:#fff}
+ #app,#title,.row{display:none!important}
+ #report{display:block!important;position:static;overflow:visible;background:none;padding:0}
+ #sheet{box-shadow:none;border:0;background:#fff;max-width:none}
+}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="stage">
+  <canvas id="scene" aria-label="3D view of the sea. Drag to look around."></canvas>
+  <div id="tags"></div>
+  <div id="top"><div id="meters"></div><div id="alert"></div></div>
+  <div id="map"></div>
+  <div id="title-card"></div>
+  <button class="round" id="menu" aria-label="Title screen">⌂</button>
+  <button class="round" id="mute" aria-label="Sound on or off">🔊</button>
+ </div>
+ <aside id="panel"><div id="card" aria-live="polite"></div></aside>
+</div>
+<div id="title"><div>
+ <h1>THE SOVEREIGNTY<br>CHALLENGE</h1>
+ <p class="lead">You are the government. Every decision has consequences.<br>あなたは政府です。すべての決断には結果があります。</p>
+ <button class="big" id="start">⚓ TAKE COMMAND<br><small>はじめる</small></button>
+ <p class="small">Or start from one incident · 事件を選んで始める</p>
+ <div id="chapters"></div>
+</div></div>
+<div id="report"><div id="sheet">
+ <div id="report-body"></div><p id="name-line"></p>
+ <p>Name: ______________________ &nbsp; Partner: ______________________</p>
+ <div class="row"><button class="big" id="print">🖨 Print / Save PDF</button><button class="big" id="again">▶ Play again</button><button class="big" id="home">Title</button></div>
+</div></div>
+<script>
+'use strict';
+/* ===== STORY =====
+   o(button text, [tension, trust, sovereignty, economy], scene actions, consequence, next decision)
+   Scene actions: cg navy jets bnavy bjets leave stay shot board talk drone deal calm rig ally collide */
+const o=(t,e,fx,r,next)=>({t,e,fx,r,next});
+const n=(q,...c)=>({q,c});
+
+/* shared escalation decisions */
+const SEA=n('Both navies are now face to face. One mistake could start a fight. What is your order?',
+  o('Hold your position. Keep the navy there until Country B leaves.',[10,-8,8,-8],'stay',
+    'The ships watch each other for nine days. Country B finally withdraws, but the operation is very expensive and fishing boats from both countries are afraid to go out.'),
+  o('Fire a warning shot into the sea.',[22,-20,2,-10],'shot',
+    'The shot hits only water, but the world is shocked. Country B puts its navy on high alert. Other countries ask both sides to stop before someone is hurt.',
+    n('Country B’s warships are moving closer. This is your last chance to control the crisis.',
+      o('Use the emergency hotline to talk to Country B’s leader.',[-30,12,0,0],'talk calm',
+        'After a long night of talks, both navies move back. Nobody is hurt, but trust will take years to repair.'),
+      o('Send more warships and fighter jets.',[15,-15,4,-15],'navy jets bjets',
+        'The sea and sky fill with military forces. No one fires, but investors leave, trade slows, and families near the coast are frightened.'))),
+  o('Open a hotline and agree that both navies will move back together.',[-24,10,-2,2],'talk calm',
+    'Both sides can say they did not lose. The ships go home. Some of your citizens say you were too soft.'));
+
+const AIR=n('Your fighter jets are flying beside the aircraft. Country B sends its own fighter jets. What now?',
+  o('Escort the aircraft out of your airspace and keep a safe distance.',[-4,-3,8,-2],'leave calm',
+    'The pilots stay professional. The aircraft leaves. Your country shows that it can defend its airspace without using weapons.'),
+  o('Force the aircraft to land at your airport.',[22,-18,6,-5],'jets bjets',
+    'The aircraft lands. You hold the crew and study the equipment. Country B is furious and calls this an attack on its people.',
+    n('Country B demands the crew and aircraft back today.',
+      o('Return the crew after talks, in exchange for a promise.',[-18,10,2,0],'talk calm',
+        'The crew goes home. Country B quietly promises more careful flights. It is a compromise: neither side gets everything.'),
+      o('Keep the crew and put your forces on alert.',[18,-18,4,-12],'navy bnavy jets',
+        'Country B stops buying your products and moves warships toward your coast. A small air incident is now a national crisis.'))),
+  o('Fly very close to frighten the other pilots.',[20,-14,0,-3],'collide bjets',
+    'Two jets almost crash. A wing is damaged and one pilot makes an emergency landing. Flying dangerously can start a conflict by accident.'));
+
+const BOARD=n('The coast guard reaches the boat. Country B’s coast guard is also coming. What do your officers do?',
+  o('Seize the boat and arrest the captain under your law.',[12,-14,12,0],'board bnavy',
+    'You enforce your law. Your fishing communities cheer. Country B protests and detains one of your fishing boats in return.'),
+  o('Record evidence, then escort the boat out.',[-4,-2,7,0],'board leave',
+    'You have clear video evidence and nobody is hurt. Some citizens ask why the captain was not punished.'),
+  o('Call in the navy to block Country B’s coast guard.',[20,-15,6,-5],'navy bnavy',
+    'A fishing problem has become a military problem. Grey warships from both countries now face each other.',SEA));
+
+const INCIDENTS=[
+{zone:'TERRITORIAL WATERS',dist:8,unit:'nm',scene:'coast',actor:'fishing',title:'A foreign fishing boat',
+ text:'A fishing boat from Country B is fishing 8 nautical miles from your coast. This is inside your territorial waters.',
+ c:[
+  o('Order the boat to stop fishing and leave your territorial waters.',[6,-4,8,2],'cg',
+    'Your coast guard races out and gives the order by radio. The captain keeps his nets in the water.',
+    n('The boat ignores your order. What next?',
+      o('Send the coast guard to board the boat.',[10,-6,6,0],'cg',
+        'Officers in small boats move alongside. Country B hears about it and sends help.',BOARD),
+      o('Send a navy warship to push the boat out.',[18,-12,6,-4],'navy bnavy',
+        'The boat flees, but Country B says you threatened civilians and sends its own warship.',SEA),
+      o('Record video and send a formal protest to Country B.',[-3,0,2,0],'drone talk stay',
+        'Your evidence is strong. Country B promises to check, but the boat takes a full load of fish before leaving. Local fishers are angry.'))),
+  o('Contact Country B’s government and ask it to explain why the boat is fishing there.',[0,5,0,-1],'talk',
+    'Your diplomats make contact. Two days later, Country B replies.',
+    n('Country B says: “These are traditional fishing grounds of our people.” The boat is still there.',
+      o('Say clearly that these are your waters and send the coast guard.',[7,-5,9,0],'cg leave',
+        'The boat leaves when the coast guard arrives. Your claim is clear, but talks become colder.'),
+      o('Offer a limited fishing permit with a fee.',[-8,12,-3,8],'deal stay',
+        'Country B accepts. You earn money and gain a friendlier neighbour, but some fishers say you gave away their fish.'),
+      o('Wait for more talks.',[2,3,-10,-7],'bnavy stay',
+        'While you wait, ten more boats arrive, protected by a Country B patrol ship. Waiting can also send a message.',
+        n('Eleven foreign boats are now fishing inside your territorial waters.',
+          o('Send the navy to remove them all.',[18,-14,12,-4],'navy',
+            'Your warships arrive. Country B’s patrol ship refuses to move.',SEA),
+          o('Ask other countries to publicly support your rights.',[-3,-4,6,0],'ally leave',
+            'Under international pressure, the fleet slowly leaves. It takes weeks, and fish numbers are lower.'))))),
+  o('Allow the boat to finish this time, but warn Country B that it must not happen again.',[-5,7,-6,-3],'talk stay',
+    'The boat finishes and leaves. Country B thanks you for your patience.',
+    n('One month later, five boats from Country B return to the same place.',
+      o('Seize one boat as a warning to the others.',[14,-10,10,0],'cg',
+        'Your coast guard moves in. The other boats call for help.',BOARD),
+      o('Make a written fishing agreement with clear limits.',[-8,10,2,5],'deal leave',
+        'Both sides sign. The rules are clear now, although checking them costs money every year.'),
+      o('Warn them again.',[0,2,-14,-9],'stay',
+        'The boats stay. Other countries notice that your warnings have no action behind them.')))
+ ]},
+{zone:'EXCLUSIVE ECONOMIC ZONE',dist:100,unit:'nm',scene:'eez',actor:'fishing',title:'Fishing in your EEZ',
+ text:'A fishing boat from Country B is fishing 100 nautical miles from your coast. This is inside your EEZ, where your country has fishing rights.',
+ c:[
+  o('Tell the boat to stop fishing because your country has fishing rights in this area.',[5,-4,8,3],'cg',
+    'Your patrol ship delivers the message. The boat’s captain turns off his radio.',
+    n('The boat continues fishing. What next?',
+      o('Inspect and seize the boat.',[10,-8,8,0],'cg',
+        'Your officers prepare to board. Country B’s coast guard changes course toward you.',BOARD),
+      o('Fly a patrol aircraft over it and publish the photos.',[-2,-3,5,0],'drone leave',
+        'News around the world shows the photos. The embarrassed boat leaves.'),
+      o('Send fighter jets low over the boat.',[16,-14,2,-3],'jets leave',
+        'The boat leaves quickly, but the fishers say they feared for their lives. Many countries criticise you for using too much force.'))),
+  o('Contact Country B and try to agree on rules for fishing in your EEZ.',[-6,8,2,2],'talk',
+    'Country B agrees to meet. Experts from both countries bring maps and fish data.',
+    n('Country B asks to catch a large amount of fish every year.',
+      o('Accept, if Country B pays a high fee.',[-8,10,-2,12],'deal stay',
+        'Your government earns money. After some years, your own fishers find fewer fish.'),
+      o('Allow only a small, scientific limit.',[1,-2,7,3],'deal leave',
+        'The fish are protected. Country B is disappointed but signs.'),
+      o('Walk away from the talks.',[11,-12,3,-5],'bnavy stay',
+        'Country B says it will keep fishing anyway, now with a patrol ship for protection.',
+        n('A Country B patrol ship is guarding the fishing boat inside your EEZ.',
+          o('Send your navy to face the patrol ship.',[18,-12,8,-5],'navy','Your destroyer arrives at full speed.',SEA),
+          o('Return to the talks with a new offer.',[-12,9,-2,2],'talk deal calm',
+            'It is not easy to go back, but a deal is finally made. The patrol ship leaves.')))) ),
+  o('Allow the boat to continue this time, but introduce a system to monitor foreign fishing boats in your EEZ.',[-3,4,-3,-5],'drone stay',
+    'You launch drones and satellite tracking. It is expensive, but now you can see everything.',
+    n('The system finds 30 foreign boats fishing without permission.',
+      o('Send patrol ships to remove them.',[10,-8,10,-5],'cg bnavy','Your ships spread out across the sea. Country B answers.',BOARD),
+      o('Show the data to Country B and require licences.',[-6,6,7,7],'talk deal leave',
+        'The evidence is hard to deny. Most boats apply for licences and pay.'),
+      o('Keep watching and collect more data.',[0,1,-10,-10],'drone stay',
+        'Your data is excellent, but the fish are disappearing. Knowing is not the same as acting.')))
+ ]},
+{zone:'NATIONAL AIRSPACE',dist:60,unit:'km',scene:'air',actor:'plane',title:'An aircraft in your airspace',
+ text:'An aircraft from Country B enters your country’s airspace without permission. It is flying below 100 km.',
+ c:[
+  o('Contact Country B immediately and demand an explanation.',[5,-3,5,0],'talk',
+    'Your message is sent at once. Meanwhile the aircraft keeps flying toward your capital.',
+    n('Country B says it is a “navigation mistake”. The aircraft has not turned around.',
+      o('Scramble fighter jets to intercept it.',[14,-7,10,-2],'jets','Two fighters take off in less than five minutes.',AIR),
+      o('Guide the pilot out by radio.',[-6,6,0,0],'talk leave',
+        'The aircraft turns away. It really may have been a mistake. Or it may have been taking photos.'),
+      o('Close the airspace to all Country B airlines.',[8,-14,8,-12],'leave',
+        'The message is strong, but tourists are stuck and businesses lose money.'))),
+  o('Monitor the aircraft and collect information before deciding what action to take.',[0,0,-3,0],'drone',
+    'Radar operators follow every movement. You learn that it carries cameras and listening equipment.',
+    n('The aircraft is now flying near your military base.',
+      o('Scramble fighter jets.',[15,-8,10,-2],'jets','Your jets roar into the sky.',AIR),
+      o('Send a radio warning: “Leave now or be intercepted.”',[6,-4,7,0],'talk leave',
+        'After a tense minute, the aircraft turns back. It already has some photos.'),
+      o('Continue to monitor quietly.',[-4,2,-14,-2],'drone leave',
+        'The aircraft goes home with information about your base. You also learned about its equipment, but citizens ask why nothing was done.'))),
+  o('Make a formal complaint to Country B and ask it to promise that this will not happen again.',[-2,1,3,0],'talk leave',
+    'Your complaint is delivered and recorded. This creates an official history of the event.',
+    n('Country B refuses to promise. Next week, another aircraft enters.',
+      o('Scramble fighter jets this time.',[15,-8,10,-3],'jets','The alarm sounds and the pilots run to their jets.',AIR),
+      o('Take the matter to the United Nations.',[-4,-5,7,0],'ally leave',
+        'Many countries hear your case. It is slow, but Country B now has to explain itself in public.'),
+      o('Agree on new rules for aircraft near the border.',[-10,10,1,2],'talk deal leave',
+        'Both countries set up a notice system. Flights continue nearby, but surprises become rare.')))
+ ]},
+{zone:'EXCLUSIVE ECONOMIC ZONE',dist:150,unit:'nm',scene:'mine',actor:'survey',title:'Mining in your EEZ',
+ text:'A company from Country B wants to mine minerals 150 nautical miles from your coast. This is inside your EEZ, where your country has mining rights.',
+ c:[
+  o('Refuse permission because your country wants to protect its natural resources.',[5,-7,8,-5],'leave',
+    'The seabed stays untouched. The company is not happy.',
+    n('Later, the company’s survey ship secretly returns and tests the seabed.',
+      o('Send the coast guard to stop it.',[8,-6,9,0],'cg leave bnavy',
+        'The coast guard stops the work. A Country B warship appears on the horizon.',
+        n('The warship says it will “protect our company”.',
+          o('Send your navy.',[18,-12,7,-4],'navy','Your fleet moves out.',SEA),
+          o('Take the case to an international court.',[-10,-3,6,-3],'ally calm',
+            'The court process takes two years, but the law supports your mining rights in your EEZ.'))),
+      o('Fine the company and demand its data.',[3,-5,6,4],'talk leave','The company pays to avoid being banned. You also receive useful seabed data.'),
+      o('Do nothing; testing is a small problem.',[-2,2,-12,-6],'stay','Soon the company knows more about your seabed than you do.'))),
+  o('Allow the company to apply for permission and pay your country for the right to mine.',[-3,5,2,10],'rig',
+    'The company pays, and a mining platform is built. Money flows into your budget.',
+    n('Scientists report that the mining is damaging fish and the seabed.',
+      o('Stop the mining immediately.',[10,-10,5,-10],'leave','The sea can begin to recover. Country B’s company demands its money back.'),
+      o('Add strict environmental rules and inspections.',[0,0,5,2],'cg stay','Damage is reduced but not zero. Profits are lower, and the work continues under your control.'),
+      o('Continue, because the economy needs the money.',[3,0,-4,8],'stay','Schools and roads get new funding. Fishing towns lose their catch and protest.'))),
+  o('Discuss a possible agreement with Country B so that both countries can benefit from the project.',[-8,10,-1,5],'talk deal',
+    'Both governments sit down together. A joint project looks possible.',
+    n('Country B offers technology but wants 60% of the profit.',
+      o('Accept the offer.',[-6,9,-7,9],'rig deal','Mining starts quickly. Critics say your country gave away its own resources.'),
+      o('Insist on 50% or more, because it is your EEZ.',[2,-1,7,6],'rig stay','Talks take a year, but you get a fairer share.'),
+      o('Cancel the talks.',[7,-9,5,-6],'leave','You keep full control, but without the technology the minerals stay on the seabed.')))
+ ]},
+{zone:'OUTER SPACE',dist:150,unit:'km',scene:'space',actor:'craft',title:'A spacecraft above your country',
+ text:'A spacecraft from Country B travels 150 km above your country. According to the chapter, this is outer space.',
+ c:[
+  o('Allow the spacecraft to continue because outer space does not belong to any country.',[-4,5,0,2],'stay',
+    'You follow the rule that no country owns outer space. The spacecraft passes over again and again.',
+    n('Experts think the spacecraft is taking detailed photos of your military bases.',
+      o('Launch your own satellite to watch Country B.',[7,-4,5,-7],'rig','Now both countries watch each other. A space race has begun.'),
+      o('Protect your secrets by covering and moving equipment.',[-1,0,4,-3],'drone','It costs effort, but you protect information without starting a quarrel.'),
+      o('Declare that your airspace now goes up to 200 km.',[8,-8,-3,-2],'talk','Other countries reject your claim. One country cannot simply change shared rules by itself.'))),
+  o('Contact Country B to ask what the spacecraft is doing and why it is travelling there.',[1,1,1,0],'talk',
+    'Country B answers: “It is a weather research mission.”',
+    n('Your scientists are not sure this is true.',
+      o('Ask Country B to share the mission data.',[-6,8,0,4],'talk deal','Country B shares some data. It helps your weather forecasts, though you cannot know what is hidden.'),
+      o('Announce that you may disable the spacecraft.',[24,-20,0,-8],'jets bjets',
+        'Fighter jets cannot even fly that high, but your threat frightens the world. Country B puts its forces on alert.',
+        n('Destroying a spacecraft would create dangerous debris that could hit any country’s satellites.',
+          o('Withdraw the threat and propose talks.',[-22,8,-4,2],'talk calm','Tension falls. You lose some face, but space stays safe for everyone.'),
+          o('Keep the threat in place.',[12,-14,3,-10],'navy bnavy','Countries stop sharing space technology with you. Both militaries remain on alert.'))),
+      o('Accept the answer and keep tracking it.',[-3,4,-2,0],'drone stay','Relations stay calm. Your tracking station will notice if its behaviour changes.'))),
+  o('Discuss international rules with other countries to help prevent problems involving spacecraft in the future.',[-7,6,2,0],'ally',
+    'Twenty countries join the discussion. Country B is invited too.',
+    n('Countries disagree about how strict the new rules should be.',
+      o('Push for strict rules that everyone must follow.',[2,-4,5,-2],'ally','Rules are strong, but several powerful countries refuse to join.'),
+      o('Accept weaker rules so that more countries join.',[-8,9,0,3],'ally deal','Almost everyone signs. The rules are weak, but it is a start.'),
+      o('Make a small agreement with friendly countries only.',[5,-8,3,4],'ally','It is quick, but Country B feels the group is against it.')))
+ ]},
+{zone:'INTERNATIONAL NEGOTIATION',dist:200,unit:'nm',scene:'shelf',actor:'survey',title:'A dispute over minerals',
+ text:'Your country and Country B both want to mine minerals from a continental shelf near their coasts. The two countries disagree about who has the right to mine there.',
+ c:[
+  o('Begin negotiations with Country B to try to reach an agreement.',[-6,6,0,0],'talk',
+    'The two teams meet. After three months, they still disagree about the border.',
+    n('Country B suddenly sends a drilling ship into the disputed area.',
+      o('Send your navy to stop the drilling ship.',[20,-14,8,-5],'navy bnavy','Your warships move in. Country B’s navy is already there.',SEA),
+      o('Pause talks and protest until the ship leaves.',[3,-5,5,-3],'talk leave','The ship leaves after international criticism. The talks must start again.'),
+      o('Propose joint mining and share the profit.',[-12,11,-5,11],'deal rig','Both countries earn money. The border question is not solved, only postponed.'))),
+  o('Ask an international organisation to help the two countries solve the disagreement peacefully.',[-8,2,2,-2],'ally',
+    'Judges study maps, history and science. It takes years.',
+    n('The decision gives you only 40% of the area. What do you do?',
+      o('Accept the decision.',[-12,10,-3,6],'deal calm','Some citizens are upset, but mining can begin safely and your country is trusted to respect law.'),
+      o('Reject it and send ships to the whole area.',[20,-18,3,-10],'navy bnavy','Other countries say you broke your promise. Country B’s navy comes to defend its part.',SEA),
+      o('Accept it, but ask to negotiate sharing.',[-4,4,1,3],'talk deal','Country B agrees to share a little. Patience brings a small improvement.'))),
+  o('Suggest that both countries stop mining in the disputed area until an agreement is reached.',[-10,5,0,-7],'talk calm',
+    'Country B agrees. The drills stop and the sea is quiet. No one earns money.',
+    n('Satellite images show that Country B is secretly drilling.',
+      o('Publish the images to the world.',[3,-6,7,0],'drone leave','Country B loses trust internationally and stops drilling.'),
+      o('Start drilling too.',[12,-9,3,8],'rig bnavy stay',
+        'Both sides drill, and both send ships to guard their platforms.',
+        n('Guard ships from both countries nearly collide beside the platforms.',
+          o('Send more warships to guard your platform.',[18,-12,6,-6],'navy collide','The area is now full of warships.',SEA),
+          o('Agree on safety rules at sea.',[-14,8,0,3],'talk calm','Ships keep a safe distance. Drilling continues while diplomats argue.'))),
+      o('Raise it privately with Country B.',[-3,5,-3,-1],'talk leave','Country B stops quietly. It keeps the information it already collected.')))
+ ]},
+{zone:'TERRITORIAL WATERS',dist:8,unit:'nm',scene:'navy',actor:'warship',title:'A foreign navy ship',
+ text:'A navy ship from Country B enters your territorial waters, 8 nautical miles from your coast, and begins military exercises.',
+ c:[
+  o('Contact the ship and demand that it stop the exercises and leave your territorial waters.',[9,-6,10,0],'talk shot',
+    'Your radio order is clear. The warship continues to fire into the sea.',
+    n('The captain replies: “We will finish our exercises.”',
+      o('Send your navy to block its path.',[18,-10,10,-4],'navy bnavy','Your destroyer cuts across the water. More Country B ships appear.',SEA),
+      o('Scramble fighter jets as a show of strength.',[16,-10,8,-3],'jets','Your fighters thunder over the warship. Country B launches its own jets.',AIR),
+      o('Send an urgent protest to Country B’s leader.',[-3,-2,3,0],'talk leave',
+        'The ship leaves six hours later. International law was on your side, but people watched a foreign navy train near their homes.'))),
+  o('Send a government ship to monitor the situation and make sure there is no danger.',[4,0,5,-1],'cg',
+    'Your ship stays close, filming. The exercises move toward local fishing boats.',
+    n('Your fishing boats are now in danger.',
+      o('Place your ship between the warship and the fishers.',[8,-4,10,0],'cg collide',
+        'Your crew is brave. The ships scrape each other. Nobody is badly hurt, and the video spreads worldwide.'),
+      o('Call in the navy.',[17,-10,9,-4],'navy bnavy','Grey warships race to the area.',SEA),
+      o('Move the fishing boats away and keep watching.',[-6,2,-8,-6],'cg stay',
+        'Everyone is safe. But the fishers lose a week of work, and Country B finishes its exercises.'))),
+  o('Contact Country B’s government to discuss the incident and prevent it from happening again.',[-5,6,-2,0],'talk',
+    'Ministers speak by video. The exercises continue during the meeting.',
+    n('Country B says it will stop only if you cancel your own exercises with a friendly country.',
+      o('Agree: both sides limit exercises near each other.',[-16,11,-5,2],'deal leave calm','The sea becomes calmer. Your friendly country worries about your promise.'),
+      o('Refuse and invite your friend’s navy to join you now.',[20,-16,8,-4],'navy ally bnavy','Three countries’ warships are now near your coast.',SEA),
+      o('Refuse politely and protest formally.',[3,-4,6,0],'talk leave','The warship finally leaves. The argument is not finished.')))
+ ]},
+{zone:'INTERNATIONAL WATERS',dist:300,unit:'nm',scene:'open',actor:'cargo',title:'A cargo ship in international waters',
+ text:'A cargo ship from Country B is travelling 300 nautical miles from your coast. It is outside your EEZ, in international waters.',
+ c:[
+  o('Allow the ship to continue its journey because international waters are open to all countries.',[-5,6,0,4],'stay',
+    'The ship sails on. Free sea travel helps trade for everyone, including you.',
+    n('Soon the ship sends an emergency call: pirates are approaching!',
+      o('Send your navy to help.',[-3,12,3,-3],'navy leave','Your warship scares away the pirates. Country B thanks you. A military ship can also be used to protect people.'),
+      o('Ask nearby countries to help together.',[-4,8,0,0],'ally','A shared patrol arrives. Help is slower, but the cost is shared.'),
+      o('Do not get involved.',[2,-9,-3,-5],'leave','The ship is damaged. Shipping companies begin avoiding your region.'))),
+  o('Monitor the ship from a distance in case it creates a problem for your country.',[1,-1,2,-2],'drone',
+    'Your patrol aircraft watches. Intelligence officers say the ship may carry weapons.',
+    n('You have a report, but no proof.',
+      o('Stop and search the ship anyway.',[20,-18,-6,-8],'navy board',
+        'Your sailors find only machine parts. Stopping a foreign ship in international waters without a legal reason breaks international law.',
+        n('Country B sends warships and demands an apology.',
+          o('Apologise and pay for the delay.',[-18,10,-4,-5],'talk calm','It is embarrassing, but the crisis ends.'),
+          o('Refuse to apologise.',[16,-16,2,-9],'bnavy bjets','Your navy faces theirs far from home.',SEA))),
+      o('Share the report with other countries and Country B.',[-4,5,3,0],'talk ally','Country B allows an inspection at the next port. The problem is solved legally.'),
+      o('Keep watching until it leaves the region.',[-2,1,-2,0],'drone leave','Nothing happens near you. You will never know for certain what was inside.'))),
+  o('Work with other countries to protect the freedom and safety of ships travelling in international waters.',[-6,8,2,-3],'ally',
+    'An international patrol is created. Your country pays part of the cost.',
+    n('Country B asks to join the patrol with its warships.',
+      o('Welcome Country B.',[-10,14,-2,5],'deal ally','Sailors from both countries work side by side. Trust grows.'),
+      o('Say no, because you do not trust it yet.',[9,-12,4,-2],'bnavy','Country B starts a rival patrol. Two groups now watch the same sea.'),
+      o('Let it join with clear rules.',[-4,6,3,3],'talk ally','A careful partnership begins. Trust must be built step by step.')))
+ ]}
+];
+
+const CRISIS={zone:'NATIONAL CRISIS',dist:12,unit:'nm',scene:'crisis',actor:'warship',title:'The crisis point',
+ text:'Your earlier decisions have raised tension to a dangerous level. Country B’s fleet is gathering at the edge of your territorial waters. Aircraft are in the sky.',
+ c:[
+  o('Send the whole navy and scramble fighter jets.',[12,-12,10,-14],'navy jets bnavy bjets',
+    'Military intervention begins. Your fleet forms a line across the sea.',SEA),
+  o('Call Country B’s leader on the emergency hotline.',[-28,10,-4,2],'talk calm',
+    'The call lasts four hours.',
+    n('Country B will pull back if you also give something.',
+      o('Agree to hold regular talks and warn each other about exercises.',[-12,10,0,4],'deal leave calm','Both fleets go home. The crisis is over, for now.'),
+      o('Give nothing, but promise not to attack.',[-2,-2,6,0],'stay','The fleets move back slowly. They could return.'))),
+  o('Ask the United Nations and friendly countries to step in.',[-18,0,2,-4],'ally calm',
+    'Other countries pressure both sides to move back. The danger falls, but now they have a voice in your decisions.')
+ ]};
+
+/* ===== 3D SCENE (plain WebGL, no libraries) ===== */
+const cv=document.getElementById('scene');
+const gl=cv.getContext('webgl',{antialias:true,alpha:false,preserveDrawingBuffer:false});
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const lerp=(a,b,t)=>a+(b-a)*t;
+
+const THEMES={
+ coast:{top:[.10,.32,.62],hor:[.75,.86,.92],sea:[.015,.17,.25],sun:[1,.93,.75],dir:[-.45,.5,-.74],night:0},
+ eez:{top:[.16,.20,.48],hor:[1,.66,.40],sea:[.03,.12,.22],sun:[1,.66,.28],dir:[.25,.17,-.95],night:0},
+ air:{top:[.04,.24,.66],hor:[.66,.84,.98],sea:[.01,.14,.30],sun:[1,.96,.85],dir:[.5,.62,-.6],night:0},
+ mine:{top:[.08,.28,.42],hor:[.66,.82,.76],sea:[.01,.17,.19],sun:[1,.9,.7],dir:[-.6,.34,-.72],night:0},
+ space:{top:[.004,.006,.03],hor:[.07,.13,.27],sea:[.004,.025,.065],sun:[.65,.76,1],dir:[-.3,.42,-.86],night:1},
+ shelf:{top:[.15,.10,.35],hor:[.95,.48,.48],sea:[.045,.08,.18],sun:[1,.55,.35],dir:[-.35,.13,-.92],night:.15},
+ navy:{top:[.14,.19,.28],hor:[.57,.63,.69],sea:[.025,.09,.13],sun:[.9,.9,.85],dir:[.4,.4,-.82],night:0},
+ open:{top:[.05,.22,.55],hor:[.84,.84,.90],sea:[.004,.10,.23],sun:[1,.88,.66],dir:[.55,.28,-.78],night:0},
+ crisis:{top:[.07,.02,.07],hor:[.86,.22,.10],sea:[.07,.025,.045],sun:[1,.35,.12],dir:[.1,.1,-.99],night:.3},
+ title:{top:[.07,.10,.30],hor:[1,.60,.32],sea:[.02,.09,.18],sun:[1,.70,.30],dir:[.05,.13,-.99],night:.05}
+};
+let theme=JSON.parse(JSON.stringify(THEMES.title)),themeGoal=THEMES.title,storm=0,stormGoal=0;
+
+/* ---- mesh builder ---- */
+function Mesh(){const v=[];
+ const tri=(a,b,c,col)=>{const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
+  let nx=u[1]*w[2]-u[2]*w[1],ny=u[2]*w[0]-u[0]*w[2],nz=u[0]*w[1]-u[1]*w[0];const l=Math.hypot(nx,ny,nz)||1;
+  for(const p of [a,b,c])v.push(p[0],p[1],p[2],nx/l,ny/l,nz/l,col[0],col[1],col[2])};
+ const quad=(a,b,c,d,col)=>{tri(a,b,c,col);tri(a,c,d,col)};
+ const m={v,tri,quad,
+  /* box with centre x,z, bottom y; top can be narrowed */
+  box(x,y,z,w,h,d,col,tw=1,td=1){const X=w/2,Z=d/2,a=[x-X,y,z-Z],b=[x+X,y,z-Z],c=[x+X,y,z+Z],e=[x-X,y,z+Z],
+    f=[x-X*tw,y+h,z-Z*td],g=[x+X*tw,y+h,z-Z*td],i=[x+X*tw,y+h,z+Z*td],j=[x-X*tw,y+h,z+Z*td];
+   quad(f,j,i,g,col);quad(e,c,i,j,col);quad(b,a,f,g,col);quad(c,b,g,i,col);quad(a,e,j,f,col);quad(a,b,c,e,col)},
+  cyl(x,y,z,r,h,col,seg=8,rt=r){for(let i=0;i<seg;i++){const a=i/seg*6.2832,b=(i+1)/seg*6.2832,
+    p=[x+Math.cos(a)*r,y,z+Math.sin(a)*r],q=[x+Math.cos(b)*r,y,z+Math.sin(b)*r],s=[x+Math.cos(b)*rt,y+h,z+Math.sin(b)*rt],t=[x+Math.cos(a)*rt,y+h,z+Math.sin(a)*rt];
+    quad(q,p,t,s,col);tri([x,y+h,z],s,t,col)}},
+  /* ship hull, bow toward +x */
+  hull(L,B,H,col,deck){const o=[[L/2,0],[L*.24,B/2],[-L*.42,B/2],[-L/2,B*.34],[-L/2,-B*.34],[-L*.42,-B/2],[L*.24,-B/2]];
+   const top=o.map(p=>[p[0],H,p[1]]),low=o.map(p=>[p[0]*.9,-.5,p[1]*.6]),mid=o.map(p=>[p[0]*.93,.28,p[1]*.82]);
+   for(let i=0;i<o.length;i++){const k=(i+1)%o.length;quad(top[i],top[k],mid[k],mid[i],col);quad(mid[i],mid[k],low[k],low[i],[.45,.08,.06])}
+   for(let i=1;i<o.length-1;i++)tri(top[0],top[i+1],top[i],deck)},
+  done(){const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);return {buf,n:v.length/9}}
+ };return m}
+
+const C={white:[.93,.94,.95],grey:[.48,.53,.58],dgrey:[.27,.31,.35],lgrey:[.66,.70,.73],black:[.07,.07,.09],red:[.80,.10,.10],blue:[.08,.28,.72],
+ orange:[.95,.45,.07],yellow:[.98,.78,.12],wood:[.55,.36,.2],green:[.18,.38,.17],dgreen:[.10,.25,.13],sand:[.77,.68,.47],glass:[.1,.35,.5],rock:[.35,.31,.29],gold:[.9,.65,.2]};
+const flag=(m,x,y,col)=>{m.cyl(x,y,0,.06,1.5,C.lgrey,5);m.quad([x,y+1.5,0],[x-1.1,y+1.45,.15],[x-1.1,y+.8,.15],[x,y+.85,0],col);m.quad([x,y+.85,0],[x-1.1,y+.8,.15],[x-1.1,y+1.45,.15],[x,y+1.5,0],col)};
+const MODELS={};
+function buildModels(){
+ let m=Mesh();m.hull(8,2.6,1.1,[.12,.35,.45],C.wood);m.box(-1.8,1.1,0,2,1.5,1.7,C.white,.9,.9);m.box(-1.8,2.05,0,2.05,.4,1.72,C.glass,.96,.96);
+ m.cyl(.8,1.1,0,.09,3.6,C.wood,5);m.box(1.8,3.6,0,3,.09,.09,C.wood);m.box(2.6,1.1,.5,1,.6,.8,C.orange);m.box(1.2,1.1,-.5,1.1,.45,.9,C.green);flag(m,-3.2,1.2,C.red);MODELS.fishing=m.done();
+ const cutter=(hullc,stripe,fl)=>{const m=Mesh();m.hull(11,2.7,1.3,hullc,C.lgrey);m.box(1.6,.5,1.36,.8,.8,.06,stripe);m.box(1.6,.5,-1.36,.8,.8,.06,stripe);
+  m.box(-.6,1.3,0,3.8,1.4,1.9,C.white,.9,.9);m.box(0,2.7,0,2,1,1.5,C.white,.85,.9);m.box(.1,3.1,0,2,.36,1.52,C.glass,.9,.95);m.cyl(-.7,3.7,0,.12,2,C.dgrey,5);m.box(-.7,5,0,.2,.14,1.8,C.dgrey);m.box(-2.9,1.3,0,1,1.2,.9,stripe,.8,.8);flag(m,-4.6,1.4,fl);return m.done()};
+ MODELS.coastguard=cutter(C.white,C.blue,C.blue);MODELS.bpatrol=cutter(C.white,C.red,C.red);
+ const destroyer=fl=>{const m=Mesh();m.hull(17,2.9,1.5,C.grey,C.dgrey);m.box(.2,1.5,0,5.6,1.3,2.1,C.lgrey,.88,.8);m.box(.8,2.8,0,2.4,1.5,1.6,C.grey,.7,.7);m.box(.95,3.55,0,2.2,.3,1.4,C.black,.85,.85);
+  m.cyl(.2,4.3,0,.22,2.8,C.dgrey,6,.08);m.box(.2,5.6,0,.22,.16,2.4,C.dgrey);m.box(.4,6.2,0,.7,.7,.12,C.lgrey);m.box(-2,2.8,0,1.4,1.4,1.1,C.dgrey,.75,.75);
+  for(const x of [5.2,-5.4]){m.cyl(x,1.5,0,.8,.7,C.lgrey,8,.55);m.box(x+(x>0?1.1:-1.1),1.95,0,1.7,.18,.18,C.dgrey)}
+  for(let i=0;i<3;i++)m.box(3+i*.55,1.5,0,.4,.35,1.4,C.lgrey);flag(m,-7.6,1.6,fl);return m.done()};
+ MODELS.navy=destroyer(C.blue);MODELS.warship=destroyer(C.red);
+ m=Mesh();m.hull(18,3.8,1.8,[.13,.16,.22],C.dgrey);const cc=[C.red,C.blue,C.orange,C.green,C.yellow,C.white];
+ for(let i=0;i<6;i++)for(let j=0;j<3;j++){const h=1+((i*7+j*3)%3);for(let k=0;k<h;k++)m.box(-3.4+i*1.8,1.8+k*.75,(j-1)*1.05,1.65,.7,.98,cc[(i*5+j+k*3)%6])}
+ m.box(-6.6,1.8,0,2,3.6,3,C.white,.9,.9);m.box(-6.5,4.4,0,2,.45,3.05,C.glass,.93,.97);m.cyl(-7.4,5.4,0,.45,1.4,C.red,8);flag(m,-8.4,1.9,C.red);MODELS.cargo=m.done();
+ m=Mesh();m.hull(13,3.2,1.4,[.78,.35,.06],C.dgrey);m.box(-3.4,1.4,0,2.8,2.4,2.4,C.white,.9,.9);m.box(-3.3,3,0,2.8,.4,2.45,C.glass,.93,.97);
+ for(const s of [-1,1]){m.box(1.6+s*1.1,1.4,0,.22,5,.22,C.yellow);}m.box(1.6,6.3,0,2.6,.25,.4,C.yellow);m.cyl(1.6,1.4,0,.12,5,C.dgrey,5);m.box(4,1.4,0,1.2,.8,1.4,C.yellow);flag(m,-5.6,1.5,C.red);MODELS.survey=m.done();
+ m=Mesh();for(const x of [-3,3])for(const z of [-3,3])m.cyl(x,-1,z,.55,5,C.yellow,8);m.box(0,4,0,8.6,.8,8.6,C.dgrey);m.box(-2,4.8,1.5,3.4,2.2,3,C.white);m.box(-2,6,1.5,3.45,.4,3.05,C.glass);
+ m.box(2,4.8,-1.5,2.4,7,2.4,C.orange,.25,.25);m.box(3,4.8,2.8,.5,3,.5,C.dgrey);m.box(4.9,7.6,2.8,4.4,.25,.25,C.yellow);m.cyl(-3,4.8,-3,1.4,.15,C.green,10);MODELS.rig=m.done();
+ const jet=(body,mark)=>{const m=Mesh(),t=(a,b,c,col)=>{m.tri(a,b,c,col);m.tri(a,c,b,col)};
+  const nose=[3.4,0,0],top=[.4,.55,0],bot=[.2,-.35,0],l=[.3,0,.55],r=[.3,0,-.55],tt=[-2.4,.28,0],tl=[-2.4,0,.42],tr=[-2.4,0,-.42],tb=[-2.4,-.22,0];
+  t(nose,top,l,body);t(nose,r,top,body);t(nose,l,bot,C.lgrey);t(nose,bot,r,C.lgrey);m.quad(top,tt,tl,l,body);m.quad(top,r,tr,tt,body);m.quad(l,tl,tb,bot,C.lgrey);m.quad(bot,tb,tr,r,C.lgrey);t(tt,tr,tl,C.black);t(tb,tl,tr,C.black);
+  t([1,.34,0],[2.05,.2,0],[1.5,.62,0],C.glass);for(const s of [-1,1]){t([.9,0,s*.45],[-1.6,0,s*2.7],[-1.9,0,s*.4],body);t([-.7,.02,s*1.8],[-1.6,.02,s*2.7],[-1.7,.02,s*1.8],mark);t([-1.5,0,s*.4],[-2.9,0,s*1.4],[-2.5,0,s*.35],body);t([-1,.25,s*.3],[-2.7,1.5,s*.65],[-2.4,.2,s*.3],mark)}return m.done()};
+ MODELS.jet=jet(C.grey,C.blue);MODELS.bjet=jet([.32,.34,.30],C.red);
+ m=Mesh();{const w=C.lgrey,t=(a,b,c,col)=>{m.tri(a,b,c,col);m.tri(a,c,b,col)};m.box(0,-.6,0,8,1.2,1.2,w,.97,.8);m.box(4.4,-.5,0,.9,.9,.9,C.dgrey,.5,.6);
+  for(const s of [-1,1]){t([1,0,s*.6],[-1.5,0,s*6],[-2.2,0,s*.6],w);t([-3,0,s*.5],[-4.4,0,s*2.4],[-4.2,0,s*.5],w);m.cyl(.1,-.9,s*2.4,.38,.5,C.dgrey,8)}t([-2.6,.5,0],[-4.6,3,0],[-4,.5,0],C.red);m.cyl(-.5,.9,0,1.7,.25,C.dgrey,12)}MODELS.plane=m.done();
+ m=Mesh();m.cyl(0,-1.4,0,1,2.8,C.gold,10);m.cyl(0,1.4,0,1,.8,C.white,10,.25);for(const s of [-1,1]){m.box(0,-.05,s*2.1,.14,.14,2.2,C.lgrey);for(let i=0;i<3;i++)m.box(0,-.08,s*(3.8+i*1.5),2.6,.12,1.35,C.blue)}m.cyl(0,-2.2,0,.9,.4,C.lgrey,10,.2);MODELS.craft=m.done();
+ m=Mesh();m.box(0,0,0,1.2,.25,.5,C.white);for(const s of [-1,1]){m.box(0,.1,s*1.1,.45,.08,2,C.white);m.box(0,.2,s*2.1,.8,.06,.8,C.black)}m.box(-.8,.1,0,.6,.1,1,C.blue);MODELS.drone=m.done();
+ /* coastline */
+ m=Mesh();let seed=7;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ const hill=(x,z,r,h)=>{m.cyl(x,-.5,z,r*1.12,1.4,C.sand,9,r*1.02);m.cyl(x,.9,z,r,h*.55,C.green,9,r*.55);m.cyl(x,.9+h*.55,z,r*.55,h*.45,C.dgreen,9,.4)};
+ for(let i=0;i<16;i++)hill(-130+i*17+R()*8,-112-R()*22,11+R()*9,5+R()*13);
+ for(let i=0;i<34;i++){const x=-34+R()*60,z=-98-R()*8,h=2+R()*7;m.box(x,.6,z,2+R()*2,h,2+R()*2,[C.white,C.lgrey,C.sand,[.75,.5,.4]][i%4]);m.box(x,.6+h,z,1.2,.5,1.2,C.red,.1,.1)}
+ m.cyl(36,-.5,-86,5,2.6,C.rock,8,3.5);m.cyl(36,2,-86,1.5,9,C.white,10,1);m.cyl(36,5,-86,1.34,2,C.red,10,1.24);m.cyl(36,11,-86,1.3,1.4,C.yellow,8);m.cyl(36,12.4,-86,1.6,1.2,C.red,8,.1);MODELS.coast=m.done();
+}
+
+/* ---- shaders ---- */
+function program(vs,fs){const p=gl.createProgram();for(const [t,s] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const h=gl.createShader(t);gl.shaderSource(h,'precision mediump float;\n'+s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}
+ gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));const u={},a={};
+ for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){const n=gl.getActiveUniform(p,i).name;u[n.replace('[0]','')]=gl.getUniformLocation(p,n)}
+ for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_ATTRIBUTES);i++){const n=gl.getActiveAttrib(p,i).name;a[n]=gl.getAttribLocation(p,n)}return {p,u,a}}
+const SKY=`
+uniform vec3 top,hor,sunC,sunD;uniform float night,time,storm;
+float hash(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*4375.5453);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+vec3 sky(vec3 d){float h=max(d.y,0.);vec3 c=mix(hor,top,pow(h,.45));float s=max(dot(d,sunD),0.);
+ c+=sunC*(pow(s,900.)*1.6+pow(s,40.)*.28+pow(s,5.)*.12);
+ vec2 p=d.xz/(d.y+.12)*1.3+vec2(time*.012,0.);float n=noise(p)*.55+noise(p*2.3)*.3+noise(p*5.1)*.15;
+ float cl=smoothstep(.52-storm*.22,.82,n)*smoothstep(0.,.16,d.y)*(1.-night*.7);
+ c=mix(c,mix(hor*.8+sunC*.3,top*.5,storm),cl*.8);
+ return c;}`;
+let skyP,seaP,meshP,partP,quadBuf,seaBuf,seaIdx,seaN,partBuf;
+function initGL(){
+ skyP=program(`attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,.999,1.);}`,
+  SKY+`uniform vec3 fw,rt,up;uniform vec2 tanF;varying vec2 v;
+  void main(){vec3 d=normalize(fw+rt*v.x*tanF.x+up*v.y*tanF.y);vec3 c=sky(d);
+  if(night>.5&&d.y>.02){vec3 q=floor(d*230.);vec2 g=q.xy+q.z*vec2(17.,59.);float s=step(.9975,fract(sin(mod(dot(q,vec3(12.9,78.2,37.7)),6.2831))*4375.85));c+=vec3(s*(.5+.5*sin(time*2.+hash(g+3.)*20.)));}
+  gl_FragColor=vec4(c,1.);}`);
+ const WAVE=`
+  uniform float time,amp;
+  float wave(vec2 p){return amp*(sin(p.x*.16+time*1.1)*.38+sin(p.y*.23+time*1.4+p.x*.07)*.27+sin((p.x+p.y)*.41+time*2.1)*.1);}`;
+ seaP=program(WAVE+`attribute vec2 p;uniform mat4 vp;varying vec3 w;void main(){w=vec3(p.x,wave(p),p.y);gl_Position=vp*vec4(w,1.);}`,
+  SKY+`uniform vec3 eye,sea;uniform float amp;uniform vec4 foam[8];varying vec3 w;
+  float h(vec2 p){return amp*(sin(p.x*.16+time*1.1)*.38+sin(p.y*.23+time*1.4+p.x*.07)*.27+sin((p.x+p.y)*.41+time*2.1)*.1)
+   +noise(p*.55+vec2(time*.6,time*.35))*.32+noise(p*1.6-vec2(time*.5,time*.8))*.12;}
+  void main(){vec2 p=w.xz;float dist=length(eye-w);float e=.25;
+   float k=1./(1.+dist*.012);
+   vec3 n=normalize(vec3((h(p-vec2(e,0))-h(p+vec2(e,0)))*k,2.*e,(h(p-vec2(0,e))-h(p+vec2(0,e)))*k));
+   vec3 v=normalize(eye-w);float f=.03+.97*pow(1.-max(dot(n,v),0.),4.);
+   vec3 r=reflect(-v,n);r.y=abs(r.y);vec3 c=mix(sea*(.8+max(w.y,0.)*.9),sky(r),f*.85);
+   c+=sunC*pow(max(dot(r,sunD),0.),180.)*1.5;
+   float fm=0.;for(int i=0;i<8;i++){if(foam[i].z>0.){vec2 q=p-foam[i].xy;float a=foam[i].w;vec2 l=vec2(cos(a)*q.x+sin(a)*q.y,-sin(a)*q.x+cos(a)*q.y);
+     float d=length(l/vec2(foam[i].z,foam[i].z*.28));fm+=smoothstep(1.35,.95,d)*smoothstep(.7,1.,d);}}
+   c=mix(c,vec3(.85,.93,.95),clamp(fm*(noise(p*2.5+time)*1.3),0.,.8));
+   c=mix(c,hor,smoothstep(90.,420.,dist));gl_FragColor=vec4(c,1.);}`);
+ meshP=program(`attribute vec3 p,n,c;uniform mat4 vp,model;varying vec3 vn,vc,w;void main(){vec4 q=model*vec4(p,1.);w=q.xyz;vn=mat3(model[0].xyz,model[1].xyz,model[2].xyz)*n;vc=c;gl_Position=vp*q;}`,
+  `uniform vec3 sunD,sunC,hor,top,eye;uniform float night;varying vec3 vn,vc,w;
+  void main(){vec3 n=normalize(vn);float d=max(dot(n,sunD),0.);vec3 amb=mix(vec3(.32,.34,.4),top,.25)+n.y*.14;
+   vec3 v=normalize(eye-w);float rim=pow(1.-abs(dot(n,v)),3.);
+   vec3 c=vc*(amb+sunC*d*.85)+hor*rim*.22;if(night>.5&&vc.b>.45&&vc.r<.2)c+=vec3(0.,.12,.25);
+   c=mix(c,hor,smoothstep(80.,380.,length(eye-w)));gl_FragColor=vec4(c,1.);}`);
+ partP=program(`attribute vec3 p;attribute vec4 c;attribute float s;uniform mat4 vp;uniform float scale;varying vec4 vc;void main(){gl_Position=vp*vec4(p,1.);gl_PointSize=clamp(s*scale/gl_Position.w,1.,180.);vc=c;}`,
+  `varying vec4 vc;void main(){float d=length(gl_PointCoord-.5)*2.;float a=smoothstep(1.,.25,d)*vc.a;if(a<.01)discard;gl_FragColor=vec4(vc.rgb,a);}`);
+ quadBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quadBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+ const N=180,pts=[],idx=[],warp=t=>{const s=t*2-1;return Math.sign(s)*(Math.abs(s)*90+Math.pow(Math.abs(s),4)*430)};
+ for(let j=0;j<=N;j++)for(let i=0;i<=N;i++)pts.push(warp(i/N),warp(j/N)-20);
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i;idx.push(a,a+N+1,a+1,a+1,a+N+1,a+N+2)}
+ seaBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,seaBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(pts),gl.STATIC_DRAW);
+ seaIdx=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,seaIdx);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx),gl.STATIC_DRAW);seaN=idx.length;
+ partBuf=gl.createBuffer();buildModels();
+}
+
+/* ---- units, particles, camera ---- */
+let units=[],parts=[],T=0,shake=0,coast=false;
+const cam={yaw:0,pitch:0,dist:44,tx:0,ty:3,tz:0,drag:0};
+const camGoal={dist:44,ty:3,pitch:.24};
+const waveY=(x,z,amp)=>amp*(Math.sin(x*.16+T*1.1)*.38+Math.sin(z*.23+T*1.4+x*.07)*.27+Math.sin((x+z)*.41+T*2.1)*.1);
+const isAir=k=>['jet','bjet','plane','craft','drone'].includes(k);
+function unit(kind,from,to,opt={}){
+ const u=Object.assign({kind,x:from[0],y:from[1],z:from[2],tx:to[0],ty:to[1],tz:to[2],h:Math.atan2(from[2]-to[2],to[0]-from[0]),speed:isAir(kind)?26:9,scale:1,side:'',label:'',age:0},opt);
+ if(opt.face!==undefined&&Math.hypot(to[0]-from[0],to[2]-from[2])<1)u.h=opt.face;units.push(u);return u}
+const part=(x,y,z,vx,vy,vz,life,size,col,add,g=0,grow=0)=>{if(parts.length<1500)parts.push({x,y,z,vx,vy,vz,life,max:life,size,col,add,g,grow})};
+function splash(x,z,big=1){for(let i=0;i<50*big;i++)part(x+rnd(-.6,.6),.2,z+rnd(-.6,.6),rnd(-2,2)*big,rnd(3,13)*big,rnd(-2,2)*big,rnd(.7,1.6),rnd(.5,1.4)*big,[.92,.97,1],false,12,1)}
+function flashAt(x,y,z){for(let i=0;i<26;i++)part(x,y,z,rnd(-5,5),rnd(-2,6),rnd(-5,5),rnd(.2,.6),rnd(.8,2.4),[1,rnd(.45,.85),.15],true,0,2);for(let i=0;i<14;i++)part(x,y,z,rnd(-1,1),rnd(.5,2),rnd(-1,1),rnd(1.2,2.6),rnd(1,2),[.55,.55,.58],false,-.4,2)}
+function ring(x,y,z,col){for(let i=0;i<60;i++){const a=i/60*6.2832;part(x,y,z,Math.cos(a)*11,0,Math.sin(a)*11,1.5,.8,col,true)}}
+
+function step(dt,amp){
+ for(let i=units.length-1;i>=0;i--){
+  const u=units[i];u.age+=dt;
+  const dx=u.tx-u.x,dy=u.ty-u.y,dz=u.tz-u.z,d=Math.hypot(dx,dy,dz);
+  if(d>.15){const m=Math.min(d,u.speed*dt*Math.min(1,.15+d/14));u.x+=dx/d*m;u.y+=dy/d*m;u.z+=dz/d*m;
+   if(Math.hypot(dx,dz)>1){let a=Math.atan2(-dz,dx)-u.h;a=Math.atan2(Math.sin(a),Math.cos(a));u.h+=a*Math.min(1,dt*3.5)}
+   u.moving=d>1;
+  }else{u.moving=false;if(u.gone){units.splice(i,1);continue}
+   if(u.face!==undefined){let a=u.face-u.h;a=Math.atan2(Math.sin(a),Math.cos(a));u.h+=a*Math.min(1,dt*1.5)}}
+  const c=Math.cos(u.h),s=-Math.sin(u.h);
+  if(!isAir(u.kind)&&u.kind!=='rig'&&u.moving&&Math.random()<.8){const L=u.kind==='fishing'?4:u.kind==='coastguard'||u.kind==='bpatrol'?5.5:8;
+   part(u.x-c*L+rnd(-.5,.5),.25,u.z-s*L+rnd(-.5,.5),rnd(-.8,.8),rnd(0,.8),rnd(-.8,.8),rnd(1.2,2.4),rnd(.8,1.5),[.88,.95,.97],false,1,2.2)}
+  if(u.kind==='jet'||u.kind==='bjet'){const bx=u.x-c*2.7*u.scale,bz=u.z-s*2.7*u.scale;
+   part(bx,u.y,bz,-c*8,rnd(-.3,.3),-s*8,.18,1.1,[1,.6,.2],true);part(bx,u.y,bz,0,0,0,1.5,.45,[.9,.92,.95],false,0,1.4)}
+  if(u.kind==='craft'&&Math.random()<.3)part(u.x+rnd(-1,1),u.y-3,u.z,0,-2,0,.8,.7,[.4,.8,1],true);
+ }
+ for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life-=dt;if(p.life<=0){parts.splice(i,1);continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vy-=p.g*dt;if(p.g>0&&p.y<0){p.y=0;p.vy=0}}
+}
+
+function persp(f,a,n,fa){const t=1/Math.tan(f/2);return [t/a,0,0,0,0,t,0,0,0,0,(fa+n)/(n-fa),-1,0,0,2*fa*n/(n-fa),0]}
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],norm=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)};
+function mul(a,b){const r=new Array(16);for(let c=0;c<4;c++)for(let q=0;q<4;q++)r[c*4+q]=a[q]*b[c*4]+a[4+q]*b[c*4+1]+a[8+q]*b[c*4+2]+a[12+q]*b[c*4+3];return r}
+let VP=null,W=1,H=1;
+function setCommon(P){gl.uniform3fv(P.u.sunD,norm(theme.dir));gl.uniform3fv(P.u.sunC,theme.sun);gl.uniform3fv(P.u.hor,theme.hor);gl.uniform3fv(P.u.top,theme.top);if(P.u.night)gl.uniform1f(P.u.night,theme.night);if(P.u.time)gl.uniform1f(P.u.time,T);if(P.u.storm)gl.uniform1f(P.u.storm,storm)}
+function attrib(P,name,size,stride,off){const l=P.a[name];gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,size,gl.FLOAT,false,stride,off)}
+const off=P=>Object.values(P.a).forEach(l=>gl.disableVertexAttribArray(l));
+
+function draw(dt){
+ const r=cv.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,1.6);W=r.width;H=r.height;
+ if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+ T+=dt;
+ const k=Math.min(1,dt*1.5);
+ for(const key of ['top','hor','sea','sun','dir'])theme[key]=theme[key].map((v,i)=>lerp(v,themeGoal[key][i],k));
+ theme.night=lerp(theme.night,themeGoal.night,k);storm=lerp(storm,stormGoal,k);
+ const amp=1+storm*1.3;
+ step(dt,amp);
+ cam.dist=lerp(cam.dist,camGoal.dist,k);cam.ty=lerp(cam.ty,camGoal.ty,k);cam.pitch=lerp(cam.pitch,camGoal.pitch,k);
+ const aspect=W/H||1,back=Math.max(1,1.25/aspect);
+ const yaw=(calm?0:Math.sin(T*.09)*.22)+cam.drag,dist=cam.dist*back;
+ const eye=[Math.sin(yaw)*Math.cos(cam.pitch)*dist,cam.ty+Math.sin(cam.pitch)*dist,Math.cos(yaw)*Math.cos(cam.pitch)*dist];
+ if(shake>.02&&!calm){eye[0]+=rnd(-shake,shake);eye[1]+=rnd(-shake,shake);shake*=.9}
+ const fw=norm(sub([0,cam.ty,0],eye)),rt=norm(cross(fw,[0,1,0])),up=cross(rt,fw),fov=.82;
+ const view=[rt[0],up[0],-fw[0],0,rt[1],up[1],-fw[1],0,rt[2],up[2],-fw[2],0,-dot(rt,eye),-dot(up,eye),dot(fw,eye),1];
+ VP=mul(persp(fov,aspect,1,900),view);
+ gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
+ let P=skyP;gl.useProgram(P.p);setCommon(P);gl.uniform3fv(P.u.fw,fw);gl.uniform3fv(P.u.rt,rt);gl.uniform3fv(P.u.up,up);gl.uniform2f(P.u.tanF,Math.tan(fov/2)*aspect,Math.tan(fov/2));
+ gl.bindBuffer(gl.ARRAY_BUFFER,quadBuf);attrib(P,'p',2,0,0);gl.drawArrays(gl.TRIANGLES,0,3);off(P);
+ gl.enable(gl.DEPTH_TEST);
+ P=seaP;gl.useProgram(P.p);setCommon(P);gl.uniform1f(P.u.amp,amp);gl.uniform3fv(P.u.eye,eye);gl.uniform3fv(P.u.sea,theme.sea);gl.uniformMatrix4fv(P.u.vp,false,VP);
+ const foam=new Float32Array(32);let f=0;for(const u of units)if(!isAir(u.kind)&&f<8){const L={fishing:5,coastguard:7,bpatrol:7,navy:10.5,warship:10.5,cargo:11,survey:8,rig:6}[u.kind]*u.scale;foam.set([u.x,u.z,L,-u.h],f*4);f++}
+ gl.uniform4fv(P.u.foam,foam);gl.bindBuffer(gl.ARRAY_BUFFER,seaBuf);attrib(P,'p',2,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,seaIdx);gl.drawElements(gl.TRIANGLES,seaN,gl.UNSIGNED_SHORT,0);off(P);
+ P=meshP;gl.useProgram(P.p);setCommon(P);gl.uniform3fv(P.u.eye,eye);gl.uniformMatrix4fv(P.u.vp,false,VP);
+ const mesh=(M,m)=>{gl.uniformMatrix4fv(P.u.model,false,m);gl.bindBuffer(gl.ARRAY_BUFFER,M.buf);attrib(P,'p',3,36,0);attrib(P,'n',3,36,12);attrib(P,'c',3,36,24);gl.drawArrays(gl.TRIANGLES,0,M.n)};
+ if(coast)mesh(MODELS.coast,[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
+ for(const u of units){
+  const air=isAir(u.kind),s=u.scale,c=Math.cos(u.h),n=Math.sin(u.h);
+  let y=u.y,roll=0,pitch=0;
+  if(!air&&u.kind!=='rig'){y+=waveY(u.x,u.z,amp)*.7;roll=Math.sin(T*1.3+u.x)*.045*amp;pitch=Math.sin(T*1.1+u.z)*.025*amp}
+  else if(air){y+=Math.sin(T*2+u.z)*.25;roll=u.kind==='craft'?T*.25:Math.sin(T*.9+u.x*.1)*.12}
+  u.dy=y;
+  const cr=Math.cos(roll),sr=Math.sin(roll),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  const Ry=[c,0,-n,0,0,1,0,0,n,0,c,0,u.x,y,u.z,1],Rz=[cp,sp,0,0,-sp,cp,0,0,0,0,1,0,0,0,0,1],Rx=[s,0,0,0,0,cr*s,sr*s,0,0,-sr*s,cr*s,0,0,0,0,1];
+  mesh(MODELS[u.kind],mul(Ry,mul(Rz,Rx)));
+ }
+ off(P);
+ P=partP;gl.useProgram(P.p);gl.uniformMatrix4fv(P.u.vp,false,VP);gl.uniform1f(P.u.scale,cv.height/(2*Math.tan(fov/2)));
+ gl.enable(gl.BLEND);gl.depthMask(false);
+ for(const add of [false,true]){const d=[];for(const p of parts)if(p.add===add){const t=p.life/p.max;d.push(p.x,p.y,p.z,p.col[0],p.col[1],p.col[2],Math.min(1,t*1.6)*(add?1:.7),p.size*(1+p.grow*(1-t)))}
+  if(!d.length)continue;gl.blendFunc(gl.SRC_ALPHA,add?gl.ONE:gl.ONE_MINUS_SRC_ALPHA);gl.bindBuffer(gl.ARRAY_BUFFER,partBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.DYNAMIC_DRAW);
+  attrib(P,'p',3,32,0);attrib(P,'c',4,32,12);attrib(P,'s',1,32,28);gl.drawArrays(gl.POINTS,0,d.length/8)}
+ off(P);gl.depthMask(true);gl.disable(gl.BLEND);
+}
+/* screen position of a world point, for name tags */
+function project(x,y,z){if(!VP)return null;const w=VP[3]*x+VP[7]*y+VP[11]*z+VP[15];if(w<=0)return null;
+ return [((VP[0]*x+VP[4]*y+VP[8]*z+VP[12])/w*.5+.5)*W,(.5-(VP[1]*x+VP[5]*y+VP[9]*z+VP[13])/w*.5)*H]}
+
+/* ===== SOUND (synthesised) ===== */
+const $=id=>document.getElementById(id);
+let AC=null,master=null,muted=false,musicTimer=null,beat=0,noiseBuf=null;
+function initAudio(){
+ try{
+  if(navigator.audioSession)navigator.audioSession.type='playback';
+  if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=muted?0:.55;master.connect(AC.destination);
+   noiseBuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const a=noiseBuf.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
+  if(AC.state!=='running'){const p=AC.resume();if(p)p.catch(()=>{});const s=AC.createBufferSource();s.buffer=AC.createBuffer(1,1,22050);s.connect(AC.destination);s.start(0)}
+  if(!musicTimer)musicTimer=setInterval(music,300);
+ }catch(e){}
+}
+['pointerdown','pointerup','touchend','click','keydown'].forEach(e=>addEventListener(e,initAudio,{capture:true,passive:true}));
+function tone(f,d,type,v,delay=0,to){if(!AC)return;const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
+ g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(v,t+Math.min(.04,d/4));g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.05)}
+function hiss(d,v,f0,f1,delay=0){if(!AC)return;const t=AC.currentTime+delay,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf;s.loop=true;f.type='lowpass';f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);
+ g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(v,t+d*.3);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+d)}
+const sfx={
+ click:()=>tone(520,.09,'square',.07),
+ horn:()=>{tone(147,1.1,'sawtooth',.12);tone(185,1.1,'sawtooth',.08)},
+ jet:()=>{hiss(2.8,.5,300,3500);tone(220,2.4,'sawtooth',.04,0,90)},
+ alarm:()=>{for(let i=0;i<5;i++)tone(i%2?660:880,.22,'square',.08,i*.22)},
+ boom:()=>{hiss(1.4,.7,900,80);tone(90,1,'sine',.4,0,30);hiss(1.2,.3,2500,500,.5)},
+ radio:()=>{[880,1175,880,1320].forEach((f,i)=>tone(f,.1,'sine',.12,i*.13))},
+ deal:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.5,'triangle',.14,i*.12))},
+ crash:()=>{hiss(.7,.6,3000,200);tone(160,.5,'square',.15,0,40)}
+};
+let tension=20;
+function music(){
+ if(!AC||muted)return;
+ const war=tension>=55,chords=war?[[146.8,174.6,220],[138.6,174.6,207.7]]:[[196,247,294],[174.6,220,261.6],[164.8,207.7,247],[174.6,220,293.7]];
+ const ch=chords[Math.floor(beat/8)%chords.length];
+ if(beat%8===0){ch.forEach(f=>tone(f,2.5,'triangle',.05));hiss(2.4,.05,200,800)}
+ if(war){tone(ch[0]/2*(beat%4===3?1.5:1),.2,'sawtooth',.07);if(beat%2===0)hiss(.12,.14,1200,200)}
+ else if(beat%2===0)tone(ch[(beat/2)%3]*2,.5,'sine',.05);
+ beat++;
+}
+
+/* ===== JAPANESE GLOSSES (only harder words, first time on each card) ===== */
+const GLOSS=[['territorial waters','領海'],['international waters','公海'],['exclusive economic zone','排他的経済水域'],['EEZ','排他的経済水域'],['continental shelf','大陸棚'],['outer space','宇宙空間'],['airspace','領空'],
+['sovereignty','主権'],['negotiations','交渉'],['negotiate','交渉する'],['international court','国際裁判所'],['military exercises','軍事演習'],['exercises','軍事演習'],['warning shot','威嚇射撃'],['coast guard','沿岸警備隊'],
+['intercept','要撃する'],['scramble','緊急発進させる'],['complaint','抗議'],['protest','抗議'],['permission','許可'],['agreement','合意'],['resources','資源'],['minerals','鉱物'],['monitor','監視する'],['demand','要求する'],
+['escort','付き添って送る'],['seize','拿捕する'],['hotline','緊急連絡回線'],['withdraws','撤退する'],['withdraw','取り下げる'],['evidence','証拠'],['compromise','妥協'],['disputed','争いのある'],['dispute','争い'],['licences','許可証'],['debris','破片'],['inspection','検査'],['disable','使えなくする'],['permit','許可証']];
+function gloss(text,max=4){
+ const used=new Set(),re=new RegExp('\\b('+GLOSS.map(g=>g[0]).join('|')+')\\b','gi');let n=0;
+ return text.replace(re,m=>{const g=GLOSS.find(g=>g[0].toLowerCase()===m.toLowerCase());if(n>=max||used.has(g[1]))return m;used.add(g[1]);n++;return '<ruby>'+m+'<rt>'+g[1]+'</rt></ruby>'});
+}
+
+/* ===== SCENE DIRECTION ===== */
+const TAGS={fishing:'B fishing boat',coastguard:'YOUR coast guard',bpatrol:'B patrol ship',navy:'YOUR navy',warship:'B warship',cargo:'B cargo ship',survey:'B survey ship',rig:'Mining platform',jet:'YOUR fighter',bjet:'B fighter',plane:'B aircraft',craft:'B spacecraft',drone:'YOUR drone',ally:'Friendly navy'};
+let actor=null;
+function setScene(inc){
+ units=[];parts=[];shake=0;
+ themeGoal=THEMES[inc.scene];coast=['coast','navy','crisis','air'].includes(inc.scene);
+ camGoal.dist=46;camGoal.ty=3;camGoal.pitch=.22;
+ const a=inc.actor;
+ if(a==='plane'){camGoal.ty=11;camGoal.pitch=.04;actor=unit('plane',[-60,15,-8],[0,13,0],{speed:16,face:0,label:TAGS.plane})}
+ else if(a==='craft'){camGoal.ty=14;camGoal.pitch=-.1;camGoal.dist=48;actor=unit('craft',[-50,24,-12],[0,18,-4],{speed:12,face:.5,label:TAGS.craft,scale:1.1})}
+ else{actor=unit(a,[-48,0,-6],[0,0,0],{speed:15,face:.25,label:TAGS[a],scale:a==='fishing'?1.25:1})}
+ if(inc.scene==='shelf'){unit('rig',[17,0,-22],[17,0,-22],{face:.4,label:''});unit('rig',[-22,0,-30],[-22,0,-30],{face:-.3})}
+ if(inc.scene==='crisis'){[[-22,-18],[20,-26],[-6,-40]].forEach(p=>unit('warship',[p[0]-40,0,p[1]],[p[0],0,p[1]],{speed:12,face:.2}));for(let i=0;i<2;i++)unit('bjet',[-80,17+i*3,-20-i*6],[70,17+i*3,-20-i*6],{gone:true,speed:22});sfx.alarm()}
+ else if(tension>=55&&!['space'].includes(inc.scene))unit('warship',[-70,0,-55],[-26,0,-55],{speed:8,face:0,label:'B warship (still nearby)'});
+}
+const count=k=>units.filter(u=>u.kind===k&&!u.gone).length;
+const timers=[];
+const at=(ms,fn)=>timers.push(setTimeout(fn,ms));
+function play(fx){
+ const list=fx.split(' ');const A=actor&&units.includes(actor)?actor:null;const air=A&&isAir(A.kind);
+ list.forEach((cmd,i)=>at(i*550,()=>{
+  const target=A||{x:0,y:3,z:0};
+  if(cmd==='cg'){sfx.horn();const k=count('coastguard');unit('coastguard',[48,0,14+k*5],[11+k*4,0,6+k*6],{face:2.7,label:k?'':TAGS.coastguard,speed:17})}
+  else if(cmd==='navy'){sfx.horn();sfx.alarm();const k=count('navy');[[16,11],[22,-10],[-4,19]].slice(0,k?1:3).forEach((p,j)=>unit('navy',[60+j*8,0,p[1]+8],[p[0]+k*3,0,p[1]-k*6],{face:2.9,speed:19,label:j||k?'':TAGS.navy}))}
+  else if(cmd==='bnavy'){sfx.horn();const k=count('warship');[[-19,-12],[-26,8]].slice(0,k?1:2).forEach((p,j)=>unit('warship',[-75-j*8,0,p[1]-6],[p[0]-k*4,0,p[1]-k*5],{face:-.15,speed:17,label:j||k?'':TAGS.warship}))}
+  else if(cmd==='jets'){sfx.jet();sfx.alarm();shake=.35;const y=air?Math.min(target.y,16):10;for(let j=0;j<2;j++)unit('jet',[34+j*8,2,40],[8+j*3,y+j*2.2-1,j*8-3],{face:Math.PI-.1,speed:34,label:j?'':TAGS.jet})}
+  else if(cmd==='bjets'){sfx.jet();for(let j=0;j<2;j++)unit('bjet',[-80-j*6,18,-30],[-12-j*4,12+j*3,-9-j*5],{face:-.1,speed:36,label:j?'':TAGS.bjet})}
+  else if(cmd==='drone'){sfx.radio();unit('drone',[30,16,24],[7,(air?target.y-2:9),5],{face:2.8,speed:15,label:TAGS.drone,scale:1.2});for(let j=0;j<3;j++)at(900+j*450,()=>ring(target.x,Math.max(1,target.y+1),target.z,[.3,1,.6]))}
+  else if(cmd==='talk'){sfx.radio();for(let j=0;j<4;j++)at(j*320,()=>ring(target.x,Math.max(3,target.y+3),target.z,[.35,.85,1]))}
+  else if(cmd==='deal'){sfx.deal();for(let j=0;j<6;j++)at(j*220,()=>{const x=rnd(-16,16),y=rnd(11,19),z=rnd(-8,8),col=[[1,.85,.2],[.3,1,.7],[.5,.7,1]][j%3];for(let q=0;q<55;q++){const a=rnd(0,6.28),b=rnd(-1.5,1.5),v=rnd(5,8);part(x,y,z,Math.cos(a)*Math.cos(b)*v,Math.sin(b)*v,Math.sin(a)*Math.cos(b)*v,rnd(.8,1.6),.55,col,true,4)}})}
+  else if(cmd==='shot'){for(let j=0;j<3;j++)at(j*700,()=>{const from=units.find(u=>u.kind==='navy'&&!u.gone)||units.find(u=>u.kind==='warship');if(from){flashAt(from.x+Math.cos(from.h)*7,2.6,from.z-Math.sin(from.h)*7)}at(300,()=>{const x=rnd(-13,13),z=rnd(8,18);splash(x,z,1.3);sfx.boom();shake=.7})})}
+  else if(cmd==='board'){sfx.horn();const lead=units.find(u=>(u.kind==='coastguard'||u.kind==='navy')&&!u.gone)||unit('coastguard',[40,0,12],[11,0,6],{face:2.7,speed:17,label:TAGS.coastguard});lead.tx=target.x+7;lead.tz=target.z+4;for(let j=0;j<6;j++)at(j*300,()=>ring(target.x,2,target.z,[1,.25,.2]))}
+  else if(cmd==='leave'){if(A&&!A.gone){A.tx=A.x-85;A.tz=A.z-30;if(air)A.ty=A.y+8;A.face=undefined;A.speed=air?20:9;A.gone=true}}
+  else if(cmd==='stay'){if(A)for(let j=0;j<2;j++)at(j*500,()=>ring(A.x,air?A.y:1,A.z,[1,.8,.3]))}
+  else if(cmd==='rig'){sfx.deal();if(A&&A.kind==='craft')unit('craft',[40,6,10],[13,15,4],{face:2.6,scale:.7,speed:10,label:'YOUR satellite'});else{unit('rig',[14,-14,-14],[14,0,-14],{face:.3,speed:6,label:TAGS.rig});splash(14,-14,2)}}
+  else if(cmd==='ally'){sfx.horn();[[24,-24,C.white],[-14,-32]].forEach((p,j)=>unit('coastguard',[p[0]+(j?-55:55),0,p[1]],[p[0],0,p[1]],{face:j?-.1:3.2,speed:16,label:j?'':TAGS.ally}))}
+  else if(cmd==='calm'){sfx.deal();stormGoal=0;units.forEach(u=>{if((u.kind==='navy'||u.kind==='warship'||u.kind==='jet'||u.kind==='bjet')&&u!==A){const s=u.tx>=0?1:-1;u.tx=u.x+s*90;u.face=undefined;u.gone=true;u.speed=isAir(u.kind)?24:10}})}
+  else if(cmd==='collide'){const x=target.x+4,z=target.z+3;sfx.crash();flashAt(x,air?target.y:2,z);if(!air)splash(x,z,1);shake=1.1;document.body.classList.add('redflash');at(700,()=>document.body.classList.remove('redflash'))}
+ }));
+}
+
+/* ===== GAME ===== */
+const START={tension:20,trust:55,sov:60,econ:60};
+const METERS=[['tension','TENSION','緊張'],['trust','TRUST WITH B','信頼'],['sov','SOVEREIGNTY','主権'],['econ','ECONOMY','経済']];
+let S=null;
+const clamp=v=>Math.max(0,Math.min(100,v));
+function hud(delta){
+ $('meters').innerHTML=METERS.map(([k,en,jp],i)=>{const d=delta?delta[i]:0,good=k==='tension'?d<0:d>0;
+  return '<div class="meter m-'+k+'"><span>'+en+' <i>'+jp+'</i></span><div class="bar"><b style="width:'+S[k]+'%"></b></div><em>'+Math.round(S[k])+'</em>'+(d?'<u class="'+(good?'up':'down')+'">'+(d>0?'+':'−')+Math.abs(d)+'</u>':'')+'</div>'}).join('');
+ tension=S.tension;stormGoal=clamp((S.tension-45)*2)/100;
+ const lv=S.tension>=80?4:S.tension>=60?3:S.tension>=40?2:1;
+ $('alert').className='lv'+lv;$('alert').innerHTML=['PEACE 平和','CAUTION 注意','DANGER 危険','CRISIS 危機'][lv-1];
+}
+function map(inc){
+ let s='<svg viewBox="0 0 200 120" aria-label="map: '+inc.zone+', '+inc.dist+' '+inc.unit+'"><rect width="200" height="120" rx="6" fill="#e8d5a8"/>';
+ const T=(x,y,t,sz=9,a='middle',c='#3b2a12')=>'<text x="'+x+'" y="'+y+'" font-size="'+sz+'" text-anchor="'+a+'" fill="'+c+'">'+t+'</text>';
+ if(inc.unit==='km'){
+  const space=inc.scene==='space';
+  s+='<rect x="4" y="4" width="192" height="42" fill="#24335c"/><rect x="4" y="46" width="192" height="56" fill="#a8d4e6"/><rect x="4" y="102" width="192" height="14" fill="#6b8f4a"/><line x1="4" y1="46" x2="196" y2="46" stroke="#c0392b" stroke-width="2" stroke-dasharray="5 3"/>'+
+   T(10,16,'OUTER SPACE 宇宙',9,'start','#fff')+T(10,60,'AIRSPACE 領空',9,'start')+T(190,43,'100 km',9,'end','#ffd1c7')+T(100,113,'YOUR COUNTRY',8,'middle','#fff')+
+   '<circle class="blip" cx="130" cy="'+(space?24:76)+'" r="6" fill="#d62222"/>'+T(130,space?40:94,inc.unit==='km'&&space?'150 km':'below 100 km',9,'middle',space?'#fff':'#3b2a12');
+ }else{
+  const x=d=>d<=12?30+d/12*34:d<=200?64+(d-12)/188*96:160+(d-200)/100*22;
+  s+='<rect x="30" y="4" width="166" height="112" fill="#7fb2c9"/><rect x="30" y="4" width="130" height="112" fill="#9cc9d8"/><rect x="30" y="4" width="34" height="112" fill="#c4e3e6"/>'+
+   '<path d="M4 4H30Q38 30 27 52T32 90L26 116H4Z" fill="#6b8f4a" stroke="#3b2a12"/><line x1="64" y1="4" x2="64" y2="116" stroke="#8a3b12" stroke-dasharray="4 3"/><line x1="160" y1="4" x2="160" y2="116" stroke="#8a3b12" stroke-dasharray="4 3"/>'+
+   T(47,16,'領海',9)+T(47,112,'12 nm',8)+T(112,16,'EEZ',10)+T(160,112,'200 nm',8)+T(179,16,'公海',9)+
+   '<circle class="blip" cx="'+x(inc.dist)+'" cy="'+(inc.scene==='shelf'?58:62)+'" r="6" fill="#d62222"/>'+T(Math.max(52,x(inc.dist)),80,inc.scene==='shelf'?'disputed area':inc.scene==='crisis'?'B fleet':inc.dist+' nm',10)+T(16,64,'YOU',8,'middle','#fff');
+ }
+ return s+'</svg>';
+}
+function card(html){const c=$('card');c.innerHTML=html;c.style.animation='none';void c.offsetWidth;c.style.animation='';$('panel').scrollTop=0}
+const LETTER=['A','B','C'];
+
+function newGame(first){
+ timers.splice(0).forEach(clearTimeout);
+ S=Object.assign({i:first||0,log:[],crisisDone:false},START);
+ document.body.className='playing';
+ hud();begin(INCIDENTS[S.i],S.i);
+}
+function begin(inc,i){
+ timers.splice(0).forEach(clearTimeout);
+ S.inc=inc;S.depth=0;S.entry={title:inc.title,num:i===-1?'!':i+1,zone:inc.zone,steps:[],why:''};S.log.push(S.entry);
+ setScene(inc);hud();
+ $('map').innerHTML=map(inc);
+ const t=$('title-card');t.innerHTML='<small>'+(i===-1?'EMERGENCY':'INCIDENT '+(i+1)+' / 8')+'</small><b>'+inc.zone+'</b>';t.classList.remove('show');void t.offsetWidth;t.classList.add('show');
+ let news='';
+ if(i>0){if(S.tension>=55)news='Because tension is high, Country B’s navy is already watching you.';else if(S.trust>=70)news='Because trust is high, Country B answers your messages quickly.';else if(S.trust<=35)news='Because trust is low, Country B does not believe your promises.';else if(S.sov<=40)news='Because your response has looked weak, Country B is becoming bolder.';else if(S.econ<=40)news='Money is short. Citizens want you to avoid expensive actions.'}
+ decide(inc,'<p class="story">'+gloss(inc.text,3)+'</p>'+(news?'<p class="news">📰 '+gloss(news,1)+'</p>':''),'What should your government do?');
+}
+function decide(node,intro,q){
+ const inc=S.inc;
+ card('<div class="kicker">'+(S.depth?'DECISION '+(S.depth+1)+' · 次の決断':inc.zone)+'</div><h2>'+(S.depth?'What happens next?':inc.title)+'</h2>'+intro+'<p class="q">'+(S.depth?gloss(q):q)+'</p>'+
+  '<div class="options">'+node.c.map((c,j)=>{const hot=/\b(navy|jets|shot)\b/.test(c.fx);return '<button class="opt'+(hot?' hot':'')+'" data-j="'+j+'"><b>'+LETTER[j]+'</b><span>'+gloss(c.t,2)+'</span></button>'}).join('')+'</div>'+
+  '<p class="hint">No wrong answers. Talk with your partner. <i>正解はありません。ペアで話し合おう。</i></p>');
+ $('card').querySelectorAll('.opt').forEach(b=>b.onclick=()=>choose(node.c[+b.dataset.j],+b.dataset.j));
+}
+function choose(c,j){
+ sfx.click();timers.splice(0).forEach(clearTimeout);
+ const before=METERS.map(m=>S[m[0]]);
+ METERS.forEach((m,k)=>S[m[0]]=clamp(S[m[0]]+c.e[k]));
+ const delta=METERS.map((m,k)=>S[m[0]]-before[k]);
+ S.entry.steps.push({letter:LETTER[j],text:c.t,result:c.r});
+ hud(delta);play(c.fx);
+ const first=S.depth===0&&S.inc!==CRISIS;
+ const more=!!c.next;
+ const crisisNext=!more&&!S.crisisDone&&S.inc!==CRISIS&&S.tension>=70;
+ const lastOne=!more&&!crisisNext&&S.i>=INCIDENTS.length-1;
+ const label=more?'Next decision ▶':crisisNext?'⚠ EMERGENCY ▶':lastOne?'See your government’s report ▶':'Next incident ▶';
+ card('<div class="kicker">CONSEQUENCE · 結果</div><p class="chose"><b>'+LETTER[j]+'</b> '+c.t+'</p><p class="story">'+gloss(c.r,4)+'</p>'+
+  '<div class="chips">'+METERS.map((m,k)=>delta[k]?'<span class="'+((m[0]==='tension'?delta[k]<0:delta[k]>0)?'up':'down')+'">'+m[1]+' '+(delta[k]>0?'▲':'▼')+Math.abs(delta[k])+'</span>':'').join('')+'</div>'+
+  (first?'<label class="why">Why did we choose this? <i>理由（書かなくてもOK）</i><span>We chose option '+LETTER[j]+' because</span><textarea id="why" rows="2" maxlength="240"></textarea></label>':'')+
+  '<button class="go'+(crisisNext?' hot':'')+'" id="go" disabled>'+label+'</button>');
+ if(first)$('why').oninput=e=>S.entry.why=e.target.value;
+ const entry=S.entry;
+ setTimeout(()=>{const g=$('go');if(g&&S.entry===entry)g.disabled=false},900);
+ $('go').onclick=()=>{
+  sfx.click();
+  if(more){S.depth++;decide(c.next,'',c.next.q)}
+  else if(crisisNext){S.crisisDone=true;begin(CRISIS,-1)}
+  else if(lastOne)report();
+  else{S.i++;begin(INCIDENTS[S.i],S.i)}
+ };
+}
+function report(){
+ timers.splice(0).forEach(clearTimeout);
+ let t,jp,d;
+ if(S.tension>=65){t='The Front-Line Commander';jp='最前線の司令官';d='Your government was ready to use force. It showed strength, but the risk of conflict is now high.'}
+ else if(S.trust>=70&&S.tension<=30){t='The Peace Builder';jp='平和の建設者';d='Your government invested in talks and cooperation. The region is calm, and partners trust you.'}
+ else if(S.sov>=75){t='The Firm Guardian';jp='断固たる守護者';d='Your government protected its rights clearly. Others know your limits, though some relationships have costs.'}
+ else if(S.econ>=75){t='The Deal Maker';jp='取引の名人';d='Your government turned problems into opportunities. Your economy is strong, but think about what you traded.'}
+ else if(S.sov<=40){t='The Patient Observer';jp='忍耐強い観察者';d='Your government avoided conflict and waited. This kept things quiet, but others may test your limits.'}
+ else{t='The Balancing Leader';jp='バランス型の指導者';d='Your government mixed firmness and discussion, trying to protect several interests at once.'}
+ themeGoal=S.tension>=65?THEMES.crisis:THEMES.title;camGoal.ty=4;camGoal.pitch=.2;camGoal.dist=50;
+ $('report-body').innerHTML='<p class="kicker">YOUR GOVERNMENT · あなたの政府</p><h1>'+t+'</h1><p class="jp">'+jp+'</p><p>'+d+'</p>'+
+  '<div class="scores">'+METERS.map(m=>'<div class="m-'+m[0]+'"><span>'+m[1]+' '+m[2]+'</span><strong>'+Math.round(S[m[0]])+'</strong></div>').join('')+'</div>'+
+  '<h3>Our decisions · 私たちの決断</h3>'+S.log.map(e=>'<div class="entry"><h4>'+(e.num==='!'?'⚠ ':e.num+'. ')+e.title+'</h4><ol>'+e.steps.map(s=>'<li><b>'+s.letter+'</b> '+s.text+'<small>→ '+s.result+'</small></li>').join('')+'</ol>'+(e.why?'<p class="mywhy">We chose option '+e.steps[0].letter+' because '+e.why.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</p>':'')+'</div>').join('')+
+  '<h3>Talk about it · 話し合おう</h3><ul><li>Which decision had a consequence you did not expect?</li><li>When did the situation become more dangerous? Why?</li><li>If you could change one decision, which one? <i>一つ変えられるなら？</i></li></ul>';
+ $('name-line').textContent='';
+ document.body.className='reporting';$('report').scrollTop=0;sfx.deal();
+}
+function titleScreen(){
+ timers.splice(0).forEach(clearTimeout);
+ document.body.className='';S=null;tension=20;stormGoal=0;
+ units=[];parts=[];themeGoal=THEMES.title;coast=true;camGoal.dist=50;camGoal.ty=5;camGoal.pitch=.17;
+ actor=null;
+ unit('navy',[-60,0,6],[-15,0,6],{speed:5,face:0});unit('warship',[56,0,-30],[22,0,-30],{speed:4,face:Math.PI});unit('fishing',[18,0,12],[11,0,12],{speed:2,face:2.8});unit('cargo',[-50,0,-55],[-18,0,-55],{speed:3,face:0});
+ for(let j=0;j<3;j++)unit('jet',[-90-j*7,19-j*1.4,-14+j*5],[110-j*7,19-j*1.4,-14+j*5],{speed:17,face:0});
+}
+
+/* ===== BOOT ===== */
+let hasGL=false;
+try{if(gl){initGL();gl.clearColor(.1,.2,.3,1);hasGL=true}}catch(e){console.error(e)}
+if(!hasGL)document.body.parentElement.classList.add('nogl');
+let last=0,tagPool=[];
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000||0);last=now;
+ if(hasGL){draw(dt);
+  const box=$('tags');let k=0;
+  if(document.body.className==='playing')for(const u of units){if(!u.label||u.gone)continue;const h={navy:8,warship:8,cargo:8,survey:8,rig:13,coastguard:7,fishing:7,craft:3.5,plane:4}[u.kind]||2.5;
+   const p=project(u.x,u.dy+h*u.scale,u.z);if(!p||p[0]<0||p[0]>W||p[1]<0||p[1]>H)continue;
+   let el=tagPool[k];if(!el){el=tagPool[k]=document.createElement('div');box.appendChild(el)}
+   el.textContent=u.label;el.className='tag '+(/^YOUR/.test(u.label)?'mine':/^B /.test(u.label)?'theirs':'other');el.style.display='';el.style.left=Math.max(50,Math.min(W-50,p[0]))+'px';el.style.top=Math.max(14,p[1])+'px';k++}
+  for(;k<tagPool.length;k++)tagPool[k].style.display='none';
+ }
+ requestAnimationFrame(frame);
+}
+let dragX=null;
+cv.addEventListener('pointerdown',e=>{dragX=e.clientX;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{if(dragX!==null){cam.drag=Math.max(-.9,Math.min(.9,cam.drag-(e.clientX-dragX)*.005));dragX=e.clientX}});
+['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>dragX=null));
+$('start').onclick=()=>newGame(0);
+$('chapters').innerHTML=INCIDENTS.map((c,i)=>'<button title="'+c.title+'" aria-label="Start at incident '+(i+1)+': '+c.title+'">'+(i+1)+'</button>').join('');
+$('chapters').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>newGame(i));
+$('again').onclick=()=>newGame(0);$('home').onclick=titleScreen;$('print').onclick=()=>window.print();
+$('menu').onclick=()=>{if(confirm('Return to the title screen? Your progress will be lost.'))titleScreen()};
+$('mute').onclick=()=>{muted=!muted;if(master)master.gain.value=muted?0:.55;$('mute').textContent=muted?'🔇':'🔊'};
+titleScreen();
+requestAnimationFrame(frame);
+
+</script>
+</body>
+</html>
