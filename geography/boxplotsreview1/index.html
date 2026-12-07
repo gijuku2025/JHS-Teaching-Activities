@@ -138,11 +138,19 @@ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let AC=null,master=null,muted=false,musicTimer=null,beat=0;
 function initAudio(){
   try{
+    /* iPad/iPhone (Safari 16.4+): treat as media, so Silent Mode does not mute the game */
+    if(navigator.audioSession)navigator.audioSession.type='playback';
     if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=muted?0:.5;master.connect(AC.destination);}
-    AC.resume();
+    if(AC.state!=='running'){
+      const p=AC.resume();if(p)p.catch(()=>{});
+      /* a silent blip inside the touch unlocks audio on older tablets */
+      const src=AC.createBufferSource();src.buffer=AC.createBuffer(1,1,22050);src.connect(AC.destination);src.start(0);
+    }
     if(!musicTimer)musicTimer=setInterval(music,160);
   }catch(e){}
 }
+/* tablets may block or pause audio, so retry on every touch, click or key */
+['pointerdown','pointerup','touchend','click','keydown'].forEach(e=>addEventListener(e,initAudio,{capture:true,passive:true}));
 function tone(f,d,type='square',v=.15,to=null,delay=0){
   if(!AC)return;const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();
   o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
@@ -165,8 +173,8 @@ const sfx={
 function music(){
   if(!AC||muted||!G.playing)return;
   const bass=[55,55,65.4,55,73.4,55,65.4,49],lead=[440,0,523,0,659,587,523,0,440,0,392,0,330,392,440,0];
-  tone(bass[(beat>>2)%8]*(beat%2?2:1),.13,'triangle',.16);
-  if((beat>>5)%2&&lead[beat%16])tone(lead[beat%16],.12,'square',.035);
+  tone(bass[(beat>>2)%8]*(beat%2?4:2),.13,'triangle',.18);
+  if((beat>>5)%2&&lead[beat%16])tone(lead[beat%16],.12,'square',.06);
   if(beat%4===0)tone(110,.08,'sine',.2,40);
   if(beat%4===2)noise(.05,.08,6000);
   beat++;
