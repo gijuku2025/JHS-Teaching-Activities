@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Industry & Energy Simulator</title>
+<style>
+:root{--ink:#1c2740;--paper:#e9eef3;--card:#fff;--steel:#4a6a8a;--energy:#e8871e;--good:#2e8b57;--bad:#c0392b;--line:#c5d0db}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 "Hiragino Sans","Yu Gothic",system-ui,sans-serif}
+header{background:var(--ink);color:#fff;padding:12px 16px;position:sticky;top:0;z-index:5}
+header .row{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;max-width:1000px;margin:auto}
+h1{font-size:18px;margin:0;font-weight:800;flex:1 1 200px}
+.stat b{display:block;font-size:20px;line-height:1.1}.stat span{font-size:12px;opacity:.75}
+main{max-width:1000px;margin:auto;padding:14px}
+.adv{background:#fff;border-left:6px solid var(--energy);padding:10px 14px;border-radius:6px;margin-bottom:12px}
+.adv small{color:var(--steel);display:block}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 8px}
+.gauge{height:22px;background:#dfe6ec;border-radius:11px;overflow:hidden;position:relative}
+.gauge i{display:block;height:100%;background:var(--energy)}
+.gauge.over i{background:var(--bad)}
+.chain{display:flex;gap:6px;align-items:stretch;overflow-x:auto}
+.chain div{flex:1 0 110px;border:2px solid var(--steel);border-radius:6px;padding:6px;text-align:center}
+.chain div b{font-size:20px;display:block}.chain div span{font-size:12px}
+.chain .arr{flex:0 0 18px;border:0;padding:0;align-self:center;font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.item{border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:4px}
+.item h3{margin:0;font-size:15px}.item .jp{font-size:12px;color:var(--steel)}
+.item p{margin:0;font-size:13px;flex:1}
+.item.lock{opacity:.5}
+.tier{font-size:11px;font-weight:700;color:#fff;border-radius:4px;padding:1px 6px;display:inline-block}
+.t1{background:#7a5c3a}.t2{background:var(--steel)}.t3{background:#7b4a9c}.te{background:var(--energy)}
+button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:10px 14px;background:var(--ink);color:#fff;cursor:pointer;min-height:44px}
+button:disabled{background:#aab5c1;cursor:not-allowed}
+button.go{background:var(--good);font-size:18px;width:100%}
+.rep{white-space:pre-line}
+.ev-bad{color:var(--bad)}.ev-good{color:var(--good)}
+.bars div{display:flex;align-items:center;gap:8px;margin:4px 0}
+.bars label{flex:0 0 150px;font-size:14px}.bars i{display:block;height:20px;background:var(--steel);border-radius:3px}
+.bars .me i{background:var(--energy)}
+.chips span{display:inline-block;background:#fff;border:1px solid var(--steel);border-radius:14px;padding:2px 10px;margin:2px;font-size:14px}
+</style>
+</head>
+<body>
+<header><div class="row">
+<h1>Industry &amp; Energy Simulator<br><small style="font-weight:400;opacity:.8">産業とエネルギー</small></h1>
+<div class="stat"><b id="yr"></b><span>Year 年</span></div>
+<div class="stat"><b id="mo"></b><span>Money お金</span></div>
+<div class="stat"><b id="gdp"></b><span>Income 収入 / turn</span></div>
+<div class="stat"><b id="rk"></b><span>Rank 順位</span></div>
+</div></header>
+<main id="app"></main>
+<script>
+const YEARS=[1780,1800,1820,1840,1860,1880,1900,1920,1940,1960,1980,2000,2020];
+const EN={
+ steam:{n:"Steam-power",jp:"蒸気力",u:6,c:60,y:1800,w:1.5,d:"+6 energy. Stronger than man-power."},
+ oil:{n:"Oil",jp:"油",u:10,c:100,y:1900,w:1.8,d:"+10 energy. Industries began to use oil after 1900."},
+ elec:{n:"Electricity",jp:"電気",u:14,c:150,y:1900,w:2.2,d:"+14 energy. The strongest power."}};
+const IN={
+ mining:{t:1,n:"Mining industry",jp:"鉱業",c:40,y:1780,need:1,d:"Digs iron ore from the ground."},
+ steel:{t:2,n:"Steel industry",jp:"鉄鋼業",c:55,y:1780,need:1,d:"Makes iron ore into steel."},
+ factory:{t:2,n:"Manufacturing industry",jp:"製造業",c:70,y:1780,need:1,d:"Makes steel into scissors."},
+ hair:{t:3,n:"Hairdressing industry",jp:"美容業",c:80,y:1780,need:1,d:"Uses scissors to cut hair."},
+ textile:{t:2,n:"Textile industry",jp:"繊維産業",c:70,y:1960,need:1,d:"Makes textiles for export."},
+ hub:{t:3,n:"Airports and seaports",jp:"空港と海港",c:100,y:1960,need:1,d:"Transport center: +20% on export industries."},
+ chip:{t:2,n:"Electronic parts",jp:"電子部品",c:110,y:1980,need:2,d:"Needs 2 energy. Very valuable exports."},
+ bank:{t:3,n:"International banks",jp:"国際銀行",c:120,y:1980,need:1,d:"+8% on all income."},
+ tower:{t:3,n:"Tall buildings and trains",jp:"高層ビルと列車",c:90,y:1980,need:1,d:"Fix land prices and not enough houses."}};
+const ERA={1800:"Steam-power is here! Industries in Europe and the USA became strong by using steam-power.",
+1900:"Oil and electricity! Countries with no oil and electricity did not become rich.",
+1960:"The Asian NIES start to build strong industries. Make textiles and build airports and seaports!",
+1980:"Electronic parts, international banks... but cities have high land prices and not enough houses."};
+let S;
+const $=i=>document.getElementById(i);
+const rival=t=>({eu:Math.round(20*Math.pow(1.33,t)),asia:Math.round(15+5*t)});
+function init(){S={t:0,money:120,last:0,lv:{mining:1,steel:0,factory:0,hair:0,textile:0,hub:0,chip:0,bank:0,tower:0},en:{steam:0,oil:0,elec:0},msg:"",rep:"",done:false};render()}
+const yr=()=>YEARS[Math.min(S.t,12)];
+const price=(b,l)=>Math.round(b*(1+0.2*l));
+function calc(ev){ev=ev||{};const L=S.lv;let capB=6,w=6;
+ for(const k in EN){capB+=S.en[k]*EN[k].u;w+=S.en[k]*EN[k].u*EN[k].w}
+ const cap=Math.max(1,capB-(ev.cap||0));let use=0;for(const k in IN)use+=L[k]*IN[k].need;
+ const short=use>0?Math.min(1,cap/use):1;
+ const f0=20*L.mining,f1=Math.min(f0,20*L.steel),f2=Math.min(f1,20*L.factory),f3=Math.min(f2,20*L.hair);
+ const tex=20*L.textile,chip=Math.min(20*L.chip,f2)*2.4;
+ let base=f0*.8+f1*.8+f2*1.2+f3*1.6+tex+chip+(f2*1.2+tex+chip)*0.2*L.hub;
+ base*=1+0.08*L.bank;
+ let lv=0;for(const k in L)if(k!="tower")lv+=L[k];
+ const pen=(yr()>=1960&&lv>12+8*L.tower)?0.85:1;const mult=w/capB;
+ return{inc:Math.round(base*mult*short*pen*(ev.mul||1)+(ev.bonus||0)),f:[f0,f1,f2,f3],mult,short,use,cap,pen,lv}}
+function rank(inc){const r=rival(S.t);return 1+(r.eu>inc)+(r.asia>inc)}
+function advice(c){const L=S.lv;
+ if(c.short<1)return["Energy shortage! Your industries need more power. Build more energy.","エネルギー不足！"];
+ if(c.pen<1)return["Land prices are high and there are not enough houses. Build tall buildings and trains.","地価が高く家が足りない。"];
+ if(L.mining&&!L.steel)return["Mining alone is weak. The steel industry makes iron ore more valuable.","鉄鋼業が必要。"];
+ if(L.steel&&!L.factory)return["The manufacturing industry makes steel into scissors and makes it more valuable.","製造業を作ろう。"];
+ if(L.factory&&!L.hair)return["The hairdressing industry (a tertiary industry) uses scissors and makes them more valuable.","三次産業を作ろう。"];
+ if(S.t>=1&&!S.en.steam&&yr()>=1800&&yr()<1900)return["Before about 1800, industries used man-power and animal-power. Build steam-power!","蒸気力を使おう。"];
+ if(yr()>=1900&&!S.en.oil&&!S.en.elec)return["Countries in Europe and the USA became richer than countries with no oil and electricity.","油と電気を使おう。"];
+ return["Balance your chain: mining, steel, manufacturing, services. Then add energy.","バランスが大事。"]}
+function buy(kind,k){const o=kind=="e"?EN[k]:IN[k];const l=kind=="e"?S.en[k]:S.lv[k];const p=price(o.c,l);
+ if(S.money<p)return;S.money-=p;(kind=="e"?S.en:S.lv)[k]++;S.rep="";render()}
+function roll(){const r=Math.random(),L=S.lv,E=[
+ [()=>L.mining>0,{mul:1.15,t:"A new iron ore mine is found! +15% income.",g:1}],
+ [()=>true,{mul:.8,t:"War in your region. -20% income.",g:0}],
+ [()=>L.factory>0,{mul:1.2,t:"Export demand grows! +20% income.",g:1}],
+ [()=>true,{bonus:40,t:"Foreign investors visit. +40 money.",g:1}],
+ [()=>yr()>=1900&&S.en.oil>0,{mul:.85,t:"Oil price jump! Countries that use oil depend on it. -15% income.",g:0}],
+ [()=>S.en.steam+S.en.oil+S.en.elec>0,{cap:4,t:"A power plant breaks! -4 energy this turn.",g:0}]];
+ if(r<.45)return{};const ok=E.filter(e=>e[0]());return ok.length?ok[Math.floor(Math.random()*ok.length)][1]:{}}
+function end(){const ev=roll(),c=calc(ev);S.money+=c.inc;S.last=c.inc;
+ S.rep=`${yr()}-${yr()+20}: income +${c.inc}. Energy x${c.mult.toFixed(2)}${c.short<1?", shortage x"+c.short.toFixed(2):""}.`+(ev.t?`\nEvent: ${ev.t}`:"");S.evg=ev.mul?ev.mul>1:!!ev.bonus;
+ S.rk=rank(c.inc);S.t++;if(S.t>=13){S.t=12;S.done=true;S.fin=c.inc;S.finrk=S.rk}render()}
+function card(kind,k){const o=kind=="e"?EN[k]:IN[k];const l=kind=="e"?S.en[k]:S.lv[k];const p=price(o.c,l),lock=yr()<o.y;
+ const tc=kind=="e"?"te":"t"+o.t,tl=kind=="e"?"Energy":["","Primary 一次","Secondary 二次","Tertiary 三次"][o.t];
+ return `<div class="item${lock?" lock":""}"><span class="tier ${tc}">${tl}</span><h3>${o.n}</h3><div class="jp">${o.jp}</div><p>${o.d}</p>
+ ${lock?`<div>Unlocks in ${o.y}</div>`:`<button ${S.money<p||S.done?"disabled":""} onclick="buy('${kind}','${k}')">Build (${p}) · Lv ${l}</button>`}</div>`}
+function render(){const c=calc();const r=rival(S.t);
+ $("yr").textContent=yr();$("mo").textContent=S.money;$("gdp").textContent=S.last;$("rk").textContent=(S.rk||rank(S.last))+" / 3";
+ const a=advice(c),era=ERA[yr()];const pc=Math.min(100,c.use/c.cap*100);
+ let h=`<div class="adv"><small>Advisor 顧問</small>${era?`<b>${era}</b><br>`:""}${a[0]} <small>${a[1]}</small></div>`;
+ if(S.rep)h+=`<div class="panel rep ${S.evg?"ev-good":""}">${S.rep}</div>`;
+ if(S.done){const R=rival(12),mx=Math.max(S.fin,R.eu,R.asia);
+  const T=S.finrk==1?"Meiji Japan! You are the richest country.":S.finrk==2?"A strong NIES economy!":"Your industry is still weak. Try again!";
+  h+=`<div class="panel"><h2>2020: ${T}</h2><div class="bars">
+  <div class="me"><label>You あなた</label><i style="width:${S.fin/mx*60}%"></i> ${S.fin}</div>
+  <div><label>Europe &amp; USA</label><i style="width:${R.eu/mx*60}%"></i> ${R.eu}</div>
+  <div><label>No steam, oil, electricity</label><i style="width:${R.asia/mx*60}%"></i> ${R.asia}</div></div>
+  <p><b>Story Reproduction:</b> Tell your story with these key words. Then write for 10 minutes.</p>
+  <div class="chips"><span>industry</span><span>steam-power</span><span>oil</span><span>electricity</span><span>South Korea</span><span>Taiwan</span><span>Hong Kong</span><span>Singapore</span><span>NIES countries</span><span>export</span></div>
+  <p><button onclick="init()">Play again</button></p></div>`}
+ h+=`<div class="panel"><h2>Energy 力 · use ${c.use} / capacity ${c.cap} · power x${c.mult.toFixed(2)}</h2>
+ <div class="gauge ${pc>100?"over":""}"><i style="width:${Math.min(100,pc)}%"></i></div>
+ <p style="margin:6px 0 0;font-size:13px">Man-power and animal-power give 6 energy. New energy makes industries stronger. Too little energy = less income.</p></div>
+ <div class="panel"><h2>Value chain 価値の連鎖 (income each stage)</h2><div class="chain">
+ <div><b>${Math.round(c.f[0]*.8)}</b><span>Mining ${S.lv.mining}</span></div><div class="arr">→</div>
+ <div><b>${Math.round(c.f[1]*.8)}</b><span>Steel ${S.lv.steel}</span></div><div class="arr">→</div>
+ <div><b>${Math.round(c.f[2]*1.2)}</b><span>Manufacturing ${S.lv.factory}</span></div><div class="arr">→</div>
+ <div><b>${Math.round(c.f[3]*1.6)}</b><span>Hairdressing ${S.lv.hair}</span></div></div>
+ <p style="margin:6px 0 0;font-size:13px">Each stage adds value to what the stage before it makes.</p></div>
+ <div class="panel"><h2>Energy 力</h2><div class="grid">${Object.keys(EN).map(k=>card("e",k)).join("")}</div></div>
+ <div class="panel"><h2>Industries 産業</h2><div class="grid">${Object.keys(IN).map(k=>card("i",k)).join("")}</div></div>
+ <div class="panel">Expected income this turn: <b>${c.inc}</b> · Europe &amp; USA: ${r.eu} · No-energy countries: ${r.asia}</div>`;
+ if(!S.done)h+=`<button class="go" onclick="end()">End turn → ${yr()+20}</button>`;
+ $("app").innerHTML=h}
+init();
+</script>
+</body>
+</html>
