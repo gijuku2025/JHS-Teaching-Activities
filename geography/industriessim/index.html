@@ -1,149 +1,116 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Industry & Energy Simulator</title>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Industry Town</title>
 <style>
-:root{--ink:#1c2740;--paper:#e9eef3;--card:#fff;--steel:#4a6a8a;--energy:#e8871e;--good:#2e8b57;--bad:#c0392b;--line:#c5d0db}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 "Hiragino Sans","Yu Gothic",system-ui,sans-serif}
-header{background:var(--ink);color:#fff;padding:12px 16px;position:sticky;top:0;z-index:5}
-header .row{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;max-width:1000px;margin:auto}
-h1{font-size:18px;margin:0;font-weight:800;flex:1 1 200px}
-.stat b{display:block;font-size:20px;line-height:1.1}.stat span{font-size:12px;opacity:.75}
-main{max-width:1000px;margin:auto;padding:14px}
-.adv{background:#fff;border-left:6px solid var(--energy);padding:10px 14px;border-radius:6px;margin-bottom:12px}
-.adv small{color:var(--steel);display:block}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
-h2{font-size:16px;margin:0 0 8px}
-.gauge{height:22px;background:#dfe6ec;border-radius:11px;overflow:hidden;position:relative}
-.gauge i{display:block;height:100%;background:var(--energy)}
-.gauge.over i{background:var(--bad)}
-.chain{display:flex;gap:6px;align-items:stretch;overflow-x:auto}
-.chain div{flex:1 0 110px;border:2px solid var(--steel);border-radius:6px;padding:6px;text-align:center}
-.chain div b{font-size:20px;display:block}.chain div span{font-size:12px}
-.chain .arr{flex:0 0 18px;border:0;padding:0;align-self:center;font-size:20px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
-.item{border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:4px}
-.item h3{margin:0;font-size:15px}.item .jp{font-size:12px;color:var(--steel)}
-.item p{margin:0;font-size:13px;flex:1}
-.item.lock{opacity:.5}
-.tier{font-size:11px;font-weight:700;color:#fff;border-radius:4px;padding:1px 6px;display:inline-block}
-.t1{background:#7a5c3a}.t2{background:var(--steel)}.t3{background:#7b4a9c}.te{background:var(--energy)}
-button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:10px 14px;background:var(--ink);color:#fff;cursor:pointer;min-height:44px}
-button:disabled{background:#aab5c1;cursor:not-allowed}
-button.go{background:var(--good);font-size:18px;width:100%}
-.rep{white-space:pre-line}
-.ev-bad{color:var(--bad)}.ev-good{color:var(--good)}
-.bars div{display:flex;align-items:center;gap:8px;margin:4px 0}
-.bars label{flex:0 0 150px;font-size:14px}.bars i{display:block;height:20px;background:var(--steel);border-radius:3px}
-.bars .me i{background:var(--energy)}
-.chips span{display:inline-block;background:#fff;border:1px solid var(--steel);border-radius:14px;padding:2px 10px;margin:2px;font-size:14px}
-</style>
-</head>
-<body>
-<header><div class="row">
-<h1>Industry &amp; Energy Simulator<br><small style="font-weight:400;opacity:.8">産業とエネルギー</small></h1>
-<div class="stat"><b id="yr"></b><span>Year 年</span></div>
-<div class="stat"><b id="mo"></b><span>Money お金</span></div>
-<div class="stat"><b id="gdp"></b><span>Income 収入 / turn</span></div>
-<div class="stat"><b id="rk"></b><span>Rank 順位</span></div>
-</div></header>
-<main id="app"></main>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%;margin:0;overflow:hidden}
+body{font-family:"Arial Rounded MT Bold","Trebuchet MS",sans-serif;color:#2b2140;display:flex;flex-direction:column;transition:background 2s;background:#8fd6f2}
+#hud{display:flex;gap:10px;align-items:center;padding:8px 10px;background:#2b2140;color:#fff;flex-wrap:wrap}
+.box{background:#46385f;border-radius:12px;padding:4px 10px;font-size:20px;white-space:nowrap}
+.meter{flex:1 1 130px;height:26px;background:#46385f;border-radius:13px;position:relative;overflow:hidden}
+.meter i{position:absolute;left:0;top:0;bottom:0;transition:width .5s}
+.meter b{position:absolute;inset:0;text-align:center;font-size:15px;line-height:26px;text-shadow:0 1px 2px #000}
+#en i{background:#ffb020}#en.over i{background:#ff4d4d;animation:bl .5s infinite alternate}
+#st i{background:#ffd93b}
+#yrbar{height:14px;background:#46385f;position:relative;margin:0 10px}
+#yrbar i{position:absolute;left:0;top:0;bottom:0;background:#6fe3a0}
+#yrbar span{position:absolute;top:-3px;font-size:16px}
+#pa{border:0;border-radius:10px;font-size:20px;padding:4px 12px;background:#ffd93b}
+main{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+#board{display:grid;grid-template-columns:repeat(6,var(--s));grid-template-rows:repeat(5,var(--s));--s:min(15vw,calc((100dvh - 230px)/5));gap:4px;padding:8px;background:#5aa05a;border-radius:18px;border:5px solid #2b6b3a}
+.tile{position:relative;background:#7ccf6f;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.tile:nth-child(odd){background:#74c667}
+.tile.on{background:#fff;box-shadow:0 4px 0 #0003}
+.tile .e{font-size:calc(var(--s)*.6);line-height:1}
+.tg{position:absolute;left:3px;top:3px;font-style:normal;font-size:calc(var(--s)*.2);width:1.5em;height:1.5em;border-radius:50%;color:#fff;text-align:center;line-height:1.5em}
+.t1{--c:#7a9a2f}.t2{--c:#3a7bd5}.t3{--c:#d5459b}.t0{--c:#ff9d1f}
+.tg.t1{background:#7a9a2f}.tg.t2{background:#3a7bd5}.tg.t3{background:#d5459b}
+.tile.on.t1{background:#eaf5c9}.tile.on.t2{background:#cfe2ff}.tile.on.t3{background:#ffd3ec}.tile.on.t0{background:#ffe5bd}
+.tile u{position:absolute;right:2px;top:-4px;text-decoration:none;font-size:calc(var(--s)*.28);animation:up 1.6s infinite}
+.low .tile.on:not(.t0){filter:grayscale(.8)}
+.pop{position:absolute;top:0;left:0;right:0;text-align:center;font-size:calc(var(--s)*.3);color:#c98a00;text-shadow:0 0 3px #fff,0 0 3px #fff;animation:pop 1s forwards;pointer-events:none;z-index:2}
+@keyframes pop{to{transform:translateY(-40px);opacity:0}}
+@keyframes up{0%{transform:translateY(8px);opacity:0}50%{opacity:1}100%{transform:translateY(-10px);opacity:0}}
+@keyframes bl{to{opacity:.5}}
+@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.shake{animation:sh .25s}
+#bar{display:flex;gap:6px;padding:8px;overflow-x:auto;background:#2b2140;justify-content:safe center}
+.tool{flex:0 0 auto;width:78px;border:4px solid var(--c);border-radius:14px;background:#fff;text-align:center;padding:2px 0 4px;cursor:pointer;font-family:inherit;color:#2b2140;position:relative}
+.tool .e{font-size:30px;display:block}.tool small{display:block;font-size:11px;line-height:1.1}.tool b{font-size:15px}
+.tool.sel{background:#ffd93b;transform:translateY(-6px)}
+.tool.no{opacity:.45}.tool.lk{opacity:.35;filter:grayscale(1)}
+.tool em{position:absolute;right:-4px;top:-8px;font-style:normal;background:var(--c);color:#fff;border-radius:50%;width:20px;height:20px;font-size:12px;line-height:20px}
+#ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#2b2140cc;z-index:9;text-align:center;color:#fff}
+#ov.show{display:flex}
+#ov div{background:#46385f;border-radius:24px;padding:24px 30px;max-width:90vw}
+#ov h1{font-size:34px;margin:0 0 8px}#ov p{font-size:18px;margin:6px 0}
+#ov button{font:inherit;font-size:26px;border:0;border-radius:16px;background:#6fe3a0;color:#2b2140;padding:10px 34px;margin-top:10px}
+#ban{position:fixed;top:30%;left:0;right:0;text-align:center;font-size:44px;color:#fff;text-shadow:0 3px 0 #2b2140,0 0 10px #2b2140;pointer-events:none;opacity:0;z-index:8}
+#ban.go{animation:bn 2.4s}
+@keyframes bn{10%,80%{opacity:1;transform:scale(1.1)}100%{opacity:0}}
+</style></head><body>
+<div id="hud">
+<div class="box" id="mo"></div><div class="box" id="yr"></div>
+<div class="meter" id="en"><i></i><b></b></div>
+<div class="meter" id="st"><i></i><b></b></div>
+<button id="pa">⏸</button></div>
+<div id="yrbar"><i></i><span style="left:20%">🚂</span><span style="left:60%">🛢️⚡</span></div>
+<main><div id="board"></div></main>
+<div id="bar"></div><div id="ban"></div><div id="ov"></div>
 <script>
-const YEARS=[1780,1800,1820,1840,1860,1880,1900,1920,1940,1960,1980,2000,2020];
-const EN={
- steam:{n:"Steam-power",jp:"蒸気力",u:6,c:60,y:1800,w:1.5,d:"+6 energy. Stronger than man-power."},
- oil:{n:"Oil",jp:"油",u:10,c:100,y:1900,w:1.8,d:"+10 energy. Industries began to use oil after 1900."},
- elec:{n:"Electricity",jp:"電気",u:14,c:150,y:1900,w:2.2,d:"+14 energy. The strongest power."}};
-const IN={
- mining:{t:1,n:"Mining industry",jp:"鉱業",c:40,y:1780,need:1,d:"Digs iron ore from the ground."},
- steel:{t:2,n:"Steel industry",jp:"鉄鋼業",c:55,y:1780,need:1,d:"Makes iron ore into steel."},
- factory:{t:2,n:"Manufacturing industry",jp:"製造業",c:70,y:1780,need:1,d:"Makes steel into scissors."},
- hair:{t:3,n:"Hairdressing industry",jp:"美容業",c:80,y:1780,need:1,d:"Uses scissors to cut hair."},
- textile:{t:2,n:"Textile industry",jp:"繊維産業",c:70,y:1960,need:1,d:"Makes textiles for export."},
- hub:{t:3,n:"Airports and seaports",jp:"空港と海港",c:100,y:1960,need:1,d:"Transport center: +20% on export industries."},
- chip:{t:2,n:"Electronic parts",jp:"電子部品",c:110,y:1980,need:2,d:"Needs 2 energy. Very valuable exports."},
- bank:{t:3,n:"International banks",jp:"国際銀行",c:120,y:1980,need:1,d:"+8% on all income."},
- tower:{t:3,n:"Tall buildings and trains",jp:"高層ビルと列車",c:90,y:1980,need:1,d:"Fix land prices and not enough houses."}};
-const ERA={1800:"Steam-power is here! Industries in Europe and the USA became strong by using steam-power.",
-1900:"Oil and electricity! Countries with no oil and electricity did not become rich.",
-1960:"The Asian NIES start to build strong industries. Make textiles and build airports and seaports!",
-1980:"Electronic parts, international banks... but cities have high land prices and not enough houses."};
-let S;
+const Y0=1750,T=100,N=30;
+const CH=[[["🌴","Cacao",10],["🍫","Chocolate",25],["🏪","Choco shop",40]],
+[["🍎","Apples",10],["🧃","Juice",25],["☕","Café",40]],
+[["⛏️","Iron mine",10],["✂️","Scissors",25],["💇","Salon",40]]];
+const EN=[{id:"steam",e:"🚂",n:"Steam",c:30,u:4,w:1.5,y:1800},{id:"oil",e:"🛢️",n:"Oil",c:60,u:6,w:1.8,y:1900},{id:"elec",e:"⚡",n:"Electric",c:100,u:10,w:2.2,y:1900}];
+const B=[];CH.forEach((c,i)=>c.forEach((s,j)=>B.push({id:"c"+i+j,ch:i,st:j,e:s[0],n:s[1],c:s[2],tier:j+1,y:0})));
+EN.forEach(x=>B.push({...x,tier:0,en:1}));
+const by=id=>B.find(x=>x.id==id);
 const $=i=>document.getElementById(i);
-const rival=t=>({eu:Math.round(20*Math.pow(1.33,t)),asia:Math.round(15+5*t)});
-function init(){S={t:0,money:120,last:0,lv:{mining:1,steel:0,factory:0,hair:0,textile:0,hub:0,chip:0,bank:0,tower:0},en:{steam:0,oil:0,elec:0},msg:"",rep:"",done:false};render()}
-const yr=()=>YEARS[Math.min(S.t,12)];
-const price=(b,l)=>Math.round(b*(1+0.2*l));
-function calc(ev){ev=ev||{};const L=S.lv;let capB=6,w=6;
- for(const k in EN){capB+=S.en[k]*EN[k].u;w+=S.en[k]*EN[k].u*EN[k].w}
- const cap=Math.max(1,capB-(ev.cap||0));let use=0;for(const k in IN)use+=L[k]*IN[k].need;
- const short=use>0?Math.min(1,cap/use):1;
- const f0=20*L.mining,f1=Math.min(f0,20*L.steel),f2=Math.min(f1,20*L.factory),f3=Math.min(f2,20*L.hair);
- const tex=20*L.textile,chip=Math.min(20*L.chip,f2)*2.4;
- let base=f0*.8+f1*.8+f2*1.2+f3*1.6+tex+chip+(f2*1.2+tex+chip)*0.2*L.hub;
- base*=1+0.08*L.bank;
- let lv=0;for(const k in L)if(k!="tower")lv+=L[k];
- const pen=(yr()>=1960&&lv>12+8*L.tower)?0.85:1;const mult=w/capB;
- return{inc:Math.round(base*mult*short*pen*(ev.mul||1)+(ev.bonus||0)),f:[f0,f1,f2,f3],mult,short,use,cap,pen,lv}}
-function rank(inc){const r=rival(S.t);return 1+(r.eu>inc)+(r.asia>inc)}
-function advice(c){const L=S.lv;
- if(c.short<1)return["Energy shortage! Your industries need more power. Build more energy.","エネルギー不足！"];
- if(c.pen<1)return["Land prices are high and there are not enough houses. Build tall buildings and trains.","地価が高く家が足りない。"];
- if(L.mining&&!L.steel)return["Mining alone is weak. The steel industry makes iron ore more valuable.","鉄鋼業が必要。"];
- if(L.steel&&!L.factory)return["The manufacturing industry makes steel into scissors and makes it more valuable.","製造業を作ろう。"];
- if(L.factory&&!L.hair)return["The hairdressing industry (a tertiary industry) uses scissors and makes them more valuable.","三次産業を作ろう。"];
- if(S.t>=1&&!S.en.steam&&yr()>=1800&&yr()<1900)return["Before about 1800, industries used man-power and animal-power. Build steam-power!","蒸気力を使おう。"];
- if(yr()>=1900&&!S.en.oil&&!S.en.elec)return["Countries in Europe and the USA became richer than countries with no oil and electricity.","油と電気を使おう。"];
- return["Balance your chain: mining, steel, manufacturing, services. Then add energy.","バランスが大事。"]}
-function buy(kind,k){const o=kind=="e"?EN[k]:IN[k];const l=kind=="e"?S.en[k]:S.lv[k];const p=price(o.c,l);
- if(S.money<p)return;S.money-=p;(kind=="e"?S.en:S.lv)[k]++;S.rep="";render()}
-function roll(){const r=Math.random(),L=S.lv,E=[
- [()=>L.mining>0,{mul:1.15,t:"A new iron ore mine is found! +15% income.",g:1}],
- [()=>true,{mul:.8,t:"War in your region. -20% income.",g:0}],
- [()=>L.factory>0,{mul:1.2,t:"Export demand grows! +20% income.",g:1}],
- [()=>true,{bonus:40,t:"Foreign investors visit. +40 money.",g:1}],
- [()=>yr()>=1900&&S.en.oil>0,{mul:.85,t:"Oil price jump! Countries that use oil depend on it. -15% income.",g:0}],
- [()=>S.en.steam+S.en.oil+S.en.elec>0,{cap:4,t:"A power plant breaks! -4 energy this turn.",g:0}]];
- if(r<.45)return{};const ok=E.filter(e=>e[0]());return ok.length?ok[Math.floor(Math.random()*ok.length)][1]:{}}
-function end(){const ev=roll(),c=calc(ev);S.money+=c.inc;S.last=c.inc;
- S.rep=`${yr()}-${yr()+20}: income +${c.inc}. Energy x${c.mult.toFixed(2)}${c.short<1?", shortage x"+c.short.toFixed(2):""}.`+(ev.t?`\nEvent: ${ev.t}`:"");S.evg=ev.mul?ev.mul>1:!!ev.bonus;
- S.rk=rank(c.inc);S.t++;if(S.t>=13){S.t=12;S.done=true;S.fin=c.inc;S.finrk=S.rk}render()}
-function card(kind,k){const o=kind=="e"?EN[k]:IN[k];const l=kind=="e"?S.en[k]:S.lv[k];const p=price(o.c,l),lock=yr()<o.y;
- const tc=kind=="e"?"te":"t"+o.t,tl=kind=="e"?"Energy":["","Primary 一次","Secondary 二次","Tertiary 三次"][o.t];
- return `<div class="item${lock?" lock":""}"><span class="tier ${tc}">${tl}</span><h3>${o.n}</h3><div class="jp">${o.jp}</div><p>${o.d}</p>
- ${lock?`<div>Unlocks in ${o.y}</div>`:`<button ${S.money<p||S.done?"disabled":""} onclick="buy('${kind}','${k}')">Build (${p}) · Lv ${l}</button>`}</div>`}
-function render(){const c=calc();const r=rival(S.t);
- $("yr").textContent=yr();$("mo").textContent=S.money;$("gdp").textContent=S.last;$("rk").textContent=(S.rk||rank(S.last))+" / 3";
- const a=advice(c),era=ERA[yr()];const pc=Math.min(100,c.use/c.cap*100);
- let h=`<div class="adv"><small>Advisor 顧問</small>${era?`<b>${era}</b><br>`:""}${a[0]} <small>${a[1]}</small></div>`;
- if(S.rep)h+=`<div class="panel rep ${S.evg?"ev-good":""}">${S.rep}</div>`;
- if(S.done){const R=rival(12),mx=Math.max(S.fin,R.eu,R.asia);
-  const T=S.finrk==1?"Meiji Japan! You are the richest country.":S.finrk==2?"A strong NIES economy!":"Your industry is still weak. Try again!";
-  h+=`<div class="panel"><h2>2020: ${T}</h2><div class="bars">
-  <div class="me"><label>You あなた</label><i style="width:${S.fin/mx*60}%"></i> ${S.fin}</div>
-  <div><label>Europe &amp; USA</label><i style="width:${R.eu/mx*60}%"></i> ${R.eu}</div>
-  <div><label>No steam, oil, electricity</label><i style="width:${R.asia/mx*60}%"></i> ${R.asia}</div></div>
-  <p><b>Story Reproduction:</b> Tell your story with these key words. Then write for 10 minutes.</p>
-  <div class="chips"><span>industry</span><span>steam-power</span><span>oil</span><span>electricity</span><span>South Korea</span><span>Taiwan</span><span>Hong Kong</span><span>Singapore</span><span>NIES countries</span><span>export</span></div>
-  <p><button onclick="init()">Play again</button></p></div>`}
- h+=`<div class="panel"><h2>Energy 力 · use ${c.use} / capacity ${c.cap} · power x${c.mult.toFixed(2)}</h2>
- <div class="gauge ${pc>100?"over":""}"><i style="width:${Math.min(100,pc)}%"></i></div>
- <p style="margin:6px 0 0;font-size:13px">Man-power and animal-power give 6 energy. New energy makes industries stronger. Too little energy = less income.</p></div>
- <div class="panel"><h2>Value chain 価値の連鎖 (income each stage)</h2><div class="chain">
- <div><b>${Math.round(c.f[0]*.8)}</b><span>Mining ${S.lv.mining}</span></div><div class="arr">→</div>
- <div><b>${Math.round(c.f[1]*.8)}</b><span>Steel ${S.lv.steel}</span></div><div class="arr">→</div>
- <div><b>${Math.round(c.f[2]*1.2)}</b><span>Manufacturing ${S.lv.factory}</span></div><div class="arr">→</div>
- <div><b>${Math.round(c.f[3]*1.6)}</b><span>Hairdressing ${S.lv.hair}</span></div></div>
- <p style="margin:6px 0 0;font-size:13px">Each stage adds value to what the stage before it makes.</p></div>
- <div class="panel"><h2>Energy 力</h2><div class="grid">${Object.keys(EN).map(k=>card("e",k)).join("")}</div></div>
- <div class="panel"><h2>Industries 産業</h2><div class="grid">${Object.keys(IN).map(k=>card("i",k)).join("")}</div></div>
- <div class="panel">Expected income this turn: <b>${c.inc}</b> · Europe &amp; USA: ${r.eu} · No-energy countries: ${r.asia}</div>`;
- if(!S.done)h+=`<button class="go" onclick="end()">End turn → ${yr()+20}</button>`;
- $("app").innerHTML=h}
+let S,tool=null,run=false,au;
+function beep(f,d){try{au=au||new(window.AudioContext||webkitAudioContext)();const o=au.createOscillator(),g=au.createGain();o.frequency.value=f;o.type="square";g.gain.value=.05;o.connect(g);g.connect(au.destination);o.start();o.stop(au.currentTime+d)}catch(e){}}
+const year=()=>Y0+Math.floor(S.t*2.5);
+const price=b=>Math.round(b.c*(1+.2*(S.cnt[b.id]||0)));
+function init(){S={t:0,money:60,last:0,g:Array(N).fill(null),cnt:{c00:1}};S.g[14]="c00";tool=null;
+ const bd=$("board");bd.innerHTML="";for(let i=0;i<N;i++){const d=document.createElement("div");d.className="tile";d.onclick=()=>place(i);bd.appendChild(d)}
+ for(let i=0;i<N;i++)draw(i);hud();bar()}
+function draw(i){const d=$("board").children[i],b=S.g[i]&&by(S.g[i]);
+ d.className="tile"+(b?" on t"+b.tier:"");
+ d.innerHTML=b?`<span class="e">${b.e}</span>${b.tier?`<i class="tg t${b.tier}">${b.tier}</i>`:""}${b.tier==2?"<u>💨</u>":""}${b.en?"<u>✨</u>":""}`:""}
+function place(i){if(!run||!tool||S.g[i])return;const b=by(tool),p=price(b);
+ if(S.money<p){const d=$("board").children[i];d.classList.add("shake");setTimeout(()=>d.classList.remove("shake"),300);beep(120,.15);return}
+ S.money-=p;S.g[i]=b.id;S.cnt[b.id]=(S.cnt[b.id]||0)+1;draw(i);beep(520,.08);hud();bar()}
+function calc(){let cap=4,w=4,use=0;
+ EN.forEach(x=>{const n=S.cnt[x.id]||0;cap+=n*x.u;w+=n*x.u*x.w});
+ B.forEach(b=>{if(!b.en)use+=S.cnt[b.id]||0});
+ const mult=w/cap,short=use>0?Math.min(1,cap/use):1;let sum=0;const per={};
+ CH.forEach((c,i)=>{const n=j=>S.cnt["c"+i+j]||0;const raw=2*n(0),pr=Math.min(raw,2*n(1)),sd=Math.min(pr,2*n(2));
+  const v=[raw*1,pr*2,sd*4];sum+=v[0]+v[1]+v[2];v.forEach((x,j)=>per["c"+i+j]=n(j)?x/n(j)*mult*short:0)});
+ return{inc:Math.round(sum*mult*short),mult,short,use,cap,per}}
+function tick(){S.t++;const py=Y0+Math.floor((S.t-1)*2.5),c=calc();S.money+=c.inc;S.last=c.inc;
+ S.g.forEach((id,i)=>{const b=id&&by(id);if(b&&!b.en){const v=c.per[id];if(v>=1){const s=document.createElement("span");s.className="pop";s.textContent="+"+Math.round(v);$("board").children[i].appendChild(s);setTimeout(()=>s.remove(),1000)}}});
+ if(c.inc>0)beep(880,.04);
+ const y=year();if(py<1800&&y>=1800)ban("🚂 Steam-power!<br><small>蒸気力</small>");
+ if(py<1900&&y>=1900)ban("🛢️ Oil ⚡ Electricity!<br><small>油と電気</small>");
+ hud();bar();if(S.t>=T)finish()}
+function ban(h){const b=$("ban");b.innerHTML=h;b.classList.remove("go");void b.offsetWidth;b.classList.add("go");beep(660,.3)}
+function hud(){const c=calc(),y=year();
+ $("mo").textContent="🪙 "+S.money;$("yr").textContent=(y<1800?"🐴 ":y<1900?"🚂 ":"🛢️⚡ ")+y;
+ const e=$("en");e.className="meter"+(c.use>c.cap?" over":"");e.firstChild.style.width=Math.min(100,c.use/c.cap*100)+"%";e.lastChild.textContent="⚡ "+c.use+" / "+c.cap+" ×"+c.mult.toFixed(1);
+ const s=$("st");s.firstChild.style.width=Math.min(100,c.inc/200*100)+"%";s.lastChild.textContent="⭐ +"+c.inc+"   ☆ 60 · 120 · 200";
+ $("board").classList.toggle("low",c.short<1);
+ document.querySelector("#yrbar i").style.width=S.t+"%";
+ document.body.style.background=y<1800?"#8fd6f2":y<1900?"#b8c2ca":"#7fe0d0"}
+function bar(){const y=year();$("bar").innerHTML=B.map(b=>{const lk=y<b.y,p=price(b);
+ return `<button class="tool ${"t"+b.tier} ${lk?"lk":S.money<p?"no":""} ${tool==b.id?"sel":""}" onclick="pick('${b.id}')"><span class="e">${lk?"🔒":b.e}</span><small>${lk?b.y:b.n}</small><b>🪙${p}</b>${b.tier?`<em>${b.tier}</em>`:""}</button>`}).join("")}
+function pick(id){const b=by(id);if(year()<b.y){beep(120,.15);return}tool=tool==id?null:id;beep(400,.05);bar()}
+function show(h){$("ov").innerHTML="<div>"+h+"</div>";$("ov").classList.add("show")}
+function start(){$("ov").classList.remove("show");run=true;if(!au)beep(1,.01)}
+function finish(){run=false;const s=S.last>=200?3:S.last>=120?2:S.last>=60?1:0;
+ show(`<h1>${"⭐".repeat(s)}${"☆".repeat(3-s)}</h1><p>🪙 +${S.last} / turn</p><p>industry · steam-power · oil · electricity</p><button onclick="init();start()">Play again</button>`)}
+$("pa").onclick=()=>{if(S.t<T&&!$("ov").classList.contains("show")){run=!run;$("pa").textContent=run?"⏸":"▶"}};
+setInterval(()=>{if(run)tick()},1600);
 init();
-</script>
-</body>
-</html>
+show(`<h1>🍫 Industry Town 🍎</h1><p>🌱1 ➜ 🏭2 ➜ 🛍️3</p><p>Build ⚡ to power them!</p><button onclick="start()">▶ START</button>`);
+</script></body></html>
