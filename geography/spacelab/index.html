@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SPACE LAB · 空間ラボ</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+JP:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0221;--cy:#27f3ff;--mg:#ff2bd6;--yl:#ffe14d;--gr:#3dff8b;--rd:#ff4d5e;color-scheme:dark}
+*{box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:#fff;font:11px/1.7 'Press Start 2P',monospace;overflow:hidden;user-select:none}
+body{background:radial-gradient(ellipse at 50% 130%,#4a0f73,transparent 65%),linear-gradient(transparent 60%,rgba(39,243,255,.12)),var(--bg)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.22) 2px 3px)}
+.jp{font-family:'Noto Sans JP',sans-serif;font-weight:700;font-size:.85em;opacity:.85}
+.scr{position:absolute;inset:0;display:none;flex-direction:column;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom))}
+.scr.on{display:flex}.ctr{align-items:center;justify-content:center;text-align:center}
+h1{margin:0;font-size:clamp(34px,11vw,64px);line-height:1.05;color:var(--cy);text-shadow:3px 3px 0 var(--mg),0 0 24px var(--cy);animation:fl 3s infinite}
+@keyframes fl{0%,92%,100%{opacity:1}94%{opacity:.6}96%{opacity:1}98%{opacity:.7}}
+.btn{font:inherit;font-size:11px;color:var(--cy);background:#120533;border:3px solid var(--cy);padding:12px 14px;cursor:pointer;box-shadow:0 0 12px var(--cy),inset 0 0 10px rgba(39,243,255,.25);line-height:1.5}
+.btn:active{transform:translateY(2px)}.btn.mg{color:var(--mg);border-color:var(--mg);box-shadow:0 0 12px var(--mg),inset 0 0 10px rgba(255,43,214,.25)}
+.btn.yl{color:var(--yl);border-color:var(--yl);box-shadow:0 0 12px var(--yl),inset 0 0 10px rgba(255,225,77,.25)}
+.btn.sm{padding:8px 10px;font-size:9px}.btn.on{background:var(--cy);color:#0b0221}.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.big{width:min(88vw,340px);text-align:left;display:block;margin:5px auto}.big small{display:block;font-size:8px;opacity:.8}
+#hud{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--yl)}#hud b{color:#fff}#lv{color:var(--rd)}#cb{color:var(--gr)}
+[data-m=lab] .hx{display:none}[data-m=lab] #bar{visibility:hidden}
+#bar{height:10px;border:2px solid var(--cy);flex:none}#barf{display:block;height:100%;background:linear-gradient(90deg,var(--mg),var(--cy));width:0}
+#stage{flex:1;min-height:0;position:relative}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#msg{position:absolute;left:0;right:0;top:8%;text-align:center;font-size:clamp(14px,4.5vw,26px);opacity:0;pointer-events:none;text-shadow:3px 3px 0 #000}
+#msg.pop{animation:pop .35s}@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+#panel{display:flex;flex-direction:column;gap:8px}
+#info{border:2px solid var(--mg);padding:8px 10px;font-size:9px;line-height:1.9;background:rgba(18,5,51,.85);min-height:84px}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+#q{font-size:clamp(10px,3.2vw,14px);color:var(--yl);text-align:center;line-height:1.8}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ans{text-align:center;min-height:52px;font-size:9px}
+.ans.good{background:var(--gr);color:#0b0221;border-color:var(--gr)}.ans.bad{background:var(--rd);color:#fff;border-color:var(--rd)}
+#fb{font-size:9px;min-height:36px;line-height:1.8}
+.mgc{color:var(--mg)}.cyc{color:var(--cy)}.grc{color:var(--gr)}.ylc{color:var(--yl)}
+@media(prefers-reduced-motion:reduce){h1,#msg.pop{animation:none}}
+</style></head><body>
+
+<section id="menu" class="scr ctr on">
+ <h1>SPACE<br>LAB</h1><div class="jp">空間ラボ · Lines &amp; Planes</div>
+ <canvas id="c0" style="width:min(70vw,280px);height:min(30vh,220px);flex:none"></canvas>
+ <div>
+  <button class="btn big" data-a="lab">▶ LAB <span class="jp">実験室</span><small>Tap lines &amp; planes. See how they meet.</small></button>
+  <button class="btn big mg" data-a="hunt">▶ HUNT <span class="jp">探せ</span><small>Find every skew, parallel &amp; ⊥</small></button>
+  <button class="btn big yl" data-a="blitz">▶ BLITZ <span class="jp">早押し</span><small>Quiz rush. 3 lives.</small></button>
+ </div>
+ <div id="hi" style="font-size:8px;color:var(--cy)"></div>
+ <button class="btn sm" id="snd">SOUND: ON</button>
+</section>
+
+<section id="game" class="scr">
+ <div id="hud"><span class="hx">SCORE <b id="sc">0</b></span><span id="lv" class="hx"></span><span id="cb" class="hx"></span><span id="rd" class="hx"></span><button class="btn sm" data-a="menu" aria-label="Back to menu">✕</button></div>
+ <div id="bar"><i id="barf"></i></div>
+ <div id="stage"><canvas id="c1"></canvas><div id="msg"></div></div>
+ <div id="panel"></div>
+</section>
+
+<section id="over" class="scr ctr"><div id="ov"></div>
+ <button class="btn big" data-a="again">▶ PLAY AGAIN</button><button class="btn big mg" data-a="menu">MENU</button></section>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],P=Math.PI,TAU=2*P;
+const X=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],D=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],S=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],L=a=>Math.hypot(...a),N=a=>a.map(x=>x/L(a));
+const pick=a=>a[Math.random()*a.length|0],shuf=a=>a.sort(()=>Math.random()-.5);
+const MG='#ff2bd6',CY='#27f3ff',GR='#3dff8b',MGF='rgba(255,43,214,.5)',CYF='rgba(39,243,255,.5)',GRF='rgba(61,255,139,.5)';
+/* ---------- the two solids from the worksheet ---------- */
+const SOLS=[
+ {nm:'Cube',h:200,L:'ABCDEFGH',v:[[-1,-1,1],[1,-1,1],[1,-1,-1],[-1,-1,-1],[-1,1,1],[1,1,1],[1,1,-1],[-1,1,-1]].map(p=>p.map(x=>x*.9)),
+  e:['AB','BC','CD','DA','EF','FG','GH','HE','AE','BF','CG','DH'],f:['ABCD','EFGH','ABFE','BCGF','CDHG','DAEH']},
+ {nm:'Prism',h:290,L:'ABCDEF',v:[[-1,-.9,.58],[1,-.9,.58],[0,-.9,-1.15],[-1,.9,.58],[1,.9,.58],[0,.9,-1.15]],
+  e:['AB','BC','CA','DE','EF','FD','AD','BE','CF'],f:['ABC','DEF','ABED','BCFE','ACFD']}];
+SOLS.forEach(s=>{const vi=c=>s.L.indexOf(c);
+ s.F=s.f.map(n=>{const i=[...n].map(vi),p=i.map(k=>s.v[k]);let nr=N(X(S(p[1],p[0]),S(p[2],p[0])));const c=p.reduce((a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],[0,0,0]);if(D(nr,c)<0)nr=nr.map(x=>-x);return{name:n,i,n:nr,p:p[0]}});
+ s.E=s.e.map(n=>{const a=vi(n[0]),b=vi(n[1]);return{name:n,a,b,p:s.v[a],d:N(S(s.v[b],s.v[a]))}})});
+/* ---------- the maths: how do two things sit in space? ---------- */
+const eps=1e-6;
+const rLL=(a,b)=>{const c=X(a.d,b.d);return L(c)<eps?'par':Math.abs(D(S(b.p,a.p),c))<eps?'cross':'skew'};
+const rLP=(e,f)=>Math.abs(D(e.d,f.n))<eps?(Math.abs(D(S(e.p,f.p),f.n))<eps?'in':'par'):L(X(e.d,f.n))<eps?'perp':'cross';
+const rPP=(f,g)=>{const c=Math.abs(D(f.n,g.n));return c>1-eps?'par':c<eps?'perp':'cross'};
+const ang=(f,g)=>Math.round(Math.acos(Math.min(1,Math.abs(D(f.n,g.n))))*180/P);
+const EX={cross:'CROSS 交わる: meet at 1 point. On ONE plane.',par:'PARALLEL 平行: never meet. Same plane.',skew:'SKEW ねじれの位置: never meet, NOT parallel, NOT on one plane!'};
+const EP={in:'IN the plane 平面にふくまれる',par:'PARALLEL 平行 to the plane',cross:'CROSSES the plane at 1 point 交わる',perp:'PERPENDICULAR ⊥ 垂直: 90° to every line through the crossing point'};
+/* ---------- sound & storage ---------- */
+let AC,mute=0;function beep(f,d=.1,t='square',v=.05){if(mute)return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime;o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(n+d)}catch(e){}}
+const win=()=>{beep(660,.1);setTimeout(()=>beep(880,.1),90);setTimeout(()=>beep(1320,.2),180)},lose=()=>beep(110,.35,'sawtooth');
+const load=()=>{try{return JSON.parse(localStorage.getItem('spacelab'))||{}}catch(e){return{}}},save=h=>{try{localStorage.setItem('spacelab',JSON.stringify(h))}catch(e){}};
+/* ---------- renderer: glass solid, lettered corners, glowing lines ---------- */
+const mkV=id=>{const cv=$(id);return{cv,x:cv.getContext('2d'),rx:.5,ry:.6,vx:0,vy:0,w:1,h:1,drag:0,Q:[],fp:[]}};
+const V0=mkV('#c0'),V1=mkV('#c1');
+function fit(v){const r=v.cv.getBoundingClientRect(),d=devicePixelRatio||1;v.w=r.width;v.h=r.height;v.cv.width=r.width*d;v.cv.height=r.height*d;v.x.setTransform(d,0,0,d,0,0)}
+function render(v,s,o={}){const{x,w,h}=v,u=Math.min(w,h)*.3;x.clearRect(0,0,w,h);if(!s)return;
+ const a=Math.cos(v.rx),b=Math.sin(v.rx),c=Math.cos(v.ry),d=Math.sin(v.ry);
+ const R=p=>{const m=p[0]*c+p[2]*d,z=-p[0]*d+p[2]*c;return[m,p[1]*a-z*b,p[1]*b+z*a]};
+ const Q=s.v.map(p=>{const r=R(p),k=1/(1-r[2]*.1);return[w/2+r[0]*u*k,h/2-r[1]*u*k,r[2]]});v.Q=Q;v.fp=[];
+ const fr=s.F.map(f=>R(f.n)[2]>0);
+ const poly=(ix,fill)=>{x.beginPath();ix.forEach((k,j)=>x[j?'lineTo':'moveTo'](Q[k][0],Q[k][1]));x.closePath();x.fillStyle=fill;x.fill()};
+ s.F.forEach((f,k)=>{if(!fr[k])poly(f.i,o.fc&&o.fc.get(k)||`hsla(${s.h},70%,40%,.06)`)});
+ s.F.forEach((f,k)=>{if(fr[k]){poly(f.i,o.fc&&o.fc.get(k)||`hsla(${s.h},70%,45%,.28)`);v.fp.push({k,p:f.i.map(i=>Q[i])})}});
+ s.E.forEach(e=>{const vis=s.F.some((f,k)=>fr[k]&&f.i.includes(e.a)&&f.i.includes(e.b));x.setLineDash(vis?[]:[4,4]);x.globalAlpha=vis?1:.4;x.strokeStyle=CY;x.lineWidth=2;x.beginPath();x.moveTo(Q[e.a][0],Q[e.a][1]);x.lineTo(Q[e.b][0],Q[e.b][1]);x.stroke()});
+ x.globalAlpha=1;x.setLineDash([]);
+ if(o.tri&&o.tri.length>2){poly(o.tri,'rgba(61,255,139,.35)');x.strokeStyle=GR;x.lineWidth=2;x.stroke()}
+ for(const ln of o.lines||[]){const e=s.E[ln.k],A=Q[e.a],B=Q[e.b],dx=B[0]-A[0],dy=B[1]-A[1];x.shadowColor=ln.c;x.shadowBlur=14;x.strokeStyle=ln.c;
+  if(ln.ext){x.setLineDash([7,6]);x.lineWidth=2;x.globalAlpha=.8;x.beginPath();x.moveTo(A[0]-dx*1.6,A[1]-dy*1.6);x.lineTo(B[0]+dx*1.6,B[1]+dy*1.6);x.stroke()}
+  x.setLineDash([]);x.globalAlpha=1;x.lineWidth=5;x.beginPath();x.moveTo(A[0],A[1]);x.lineTo(B[0],B[1]);x.stroke();x.shadowBlur=0}
+ const cx=Q.reduce((t,q)=>t+q[0],0)/Q.length,cy=Q.reduce((t,q)=>t+q[1],0)/Q.length;x.font='bold 13px "Press Start 2P",monospace';x.textAlign='center';x.textBaseline='middle';
+ Q.forEach((q,i)=>{const on=o.pts&&o.pts.includes(i);x.fillStyle=on?GR:'#ffe14d';x.beginPath();x.arc(q[0],q[1],on?7:3.5,0,TAU);x.fill();
+  const dx=q[0]-cx,dy=q[1]-cy,l=Math.hypot(dx,dy)||1,lx=q[0]+dx/l*17,ly=q[1]+dy/l*17;x.globalAlpha=q[2]>-.2?1:.5;x.lineWidth=3;x.strokeStyle='#0b0221';x.strokeText(s.L[i],lx,ly);x.fillStyle=on?GR:'#fff';x.fillText(s.L[i],lx,ly);x.globalAlpha=1})}
+const spin=(v,auto)=>{if(!v.drag){v.rx+=v.vx;v.ry+=v.vy;v.vx*=.94;v.vy+=(auto-v.vy)*.04}};
+const inP=(p,x,y)=>{let r=0;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>y)!=(p[j][1]>y)&&x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0])r=!r;return r};
+const dseg=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)};
+const hitE=p=>{let b=-1,m=16;S1().E.forEach((e,k)=>{const d=dseg(p,V1.Q[e.a],V1.Q[e.b]);if(d<m){m=d;b=k}});return b};
+const hitF=p=>{const f=V1.fp.find(f=>inP(f.p,p[0],p[1]));return f?f.k:-1};
+const hitV=p=>{let b=-1,m=22;V1.Q.forEach((q,i)=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<m){m=d;b=i}});return b};
+function bind(v,tapFn){const c=v.cv;let lx,ly,mv;c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);v.drag=1;lx=e.clientX;ly=e.clientY;mv=0};
+ c.onpointermove=e=>{if(!v.drag)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;mv+=Math.abs(dx)+Math.abs(dy);v.ry+=dx*.012;v.rx+=dy*.012;v.vy=dx*.012;v.vx=dy*.012};
+ c.onpointerup=e=>{v.drag=0;if(mv<8&&tapFn){const r=c.getBoundingClientRect();tapFn(e.clientX-r.left,e.clientY-r.top)}};c.onpointercancel=()=>v.drag=0}
+/* ---------- state ---------- */
+let mode,si=0,score,lives,combo,round,tmax,tl,run,lock,H,Qn,tab='LL',sel={},pts=[],last=0,ms=0,m0=0,m0o={};
+const S1=()=>SOLS[si];
+const show=id=>{$$('.scr').forEach(e=>e.classList.toggle('on',e.id==id));if(id=='menu'){const h=load();$('#hi').textContent=`HI  HUNT ${h.hunt||0}  ·  BLITZ ${h.blitz||0}`}requestAnimationFrame(()=>{fit(V0);fit(V1)})};
+function say(t,c,ms){const m=$('#msg');m.textContent=t;m.style.color=c;m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop');m.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(()=>m.style.opacity=0,ms)}
+function hud(){$('#sc').textContent=score;$('#lv').textContent='♥'.repeat(Math.max(lives,0));$('#cb').textContent=combo>1?'COMBO x'+combo:'';$('#rd').textContent=mode=='hunt'?round+'/8':'';$('#barf').style.width=(run?Math.max(0,tl)/tmax*100:0)+'%'}
+function setSolid(i){si=i;V1.rx=.45+Math.random()*.3;V1.ry=.5+Math.random()*5;V1.vx=0;V1.vy=.05}
+/* ---------- LAB ---------- */
+function res(){const s=S1(),E=s.E,F=s.F;
+ if(tab=='LL'){if(sel.a==null)return'TAP A LINE (an edge). Dashed lines show the line goes on forever.';if(sel.b==null)return`<b class="mgc">${E[sel.a].name}</b> ✔ Now tap a 2ND line.`;
+  if(sel.a==sel.b)return'Same line! Tap a different one.';return`<b class="mgc">${E[sel.a].name}</b> &amp; <b class="cyc">${E[sel.b].name}</b><br>${EX[rLL(E[sel.a],E[sel.b])]}`}
+ if(tab=='LP'){if(sel.e==null||sel.f==null)return`TAP A LINE ${sel.e==null?'':'✔ '}and a PLANE (face) ${sel.f==null?'':'✔'}`;const r=rLP(E[sel.e],F[sel.f]);return`line <b class="mgc">${E[sel.e].name}</b> &amp; plane <b class="cyc">${F[sel.f].name}</b><br>${EP[r]}`}
+ if(tab=='PP'){if(sel.a==null)return'TAP A PLANE (face), then another.';if(sel.b==null)return`<b class="mgc">${F[sel.a].name}</b> ✔ Now tap a 2ND plane.`;if(sel.a==sel.b)return'Same plane!';
+  const f=F[sel.a],g=F[sel.b],r=rPP(f,g),t=`<b class="mgc">${f.name}</b> &amp; <b class="cyc">${g.name}</b><br>`;if(r=='par')return t+'PARALLEL 平行: they never meet.';
+  const sh=f.i.filter(k=>g.i.includes(k)).map(k=>s.L[k]).join('');return t+`CROSS: line of intersection 交線${sh.length==2?' = line '+sh:''}<br>Angle between planes 2平面のなす角: <b class="ylc">${ang(f,g)}°</b>${r=='perp'?' → PERPENDICULAR 垂直 ⊥':''}`}
+ if(pts.length<3)return`TAP CORNERS (points 点). ${pts.length}/3 ...`;
+ if(pts.length==3)return'3 points NOT on one line make <b class="grc">EXACTLY 1 plane</b> ✔<br>That is why a 3-leg tripod stands still! Tap a 4th point.';
+ const[p,q,r,t]=pts.map(i=>S1().v[i]),co=Math.abs(D(S(t,p),X(S(q,p),S(r,p))))<eps;return co?'<b class="grc">YES!</b> All 4 points are on ONE plane.':'<b class="no" style="color:var(--rd)">NO!</b> The 4th point is off the plane. (A 4-leg table can wobble!)'}
+function info(){const e=$('#info');if(e)e.innerHTML=res()}
+function labOpts(){const o={lines:[],fc:new Map(),pts};
+ if(tab=='LL'){if(sel.a!=null)o.lines.push({k:sel.a,c:MG,ext:1});if(sel.b!=null&&sel.b!=sel.a)o.lines.push({k:sel.b,c:CY,ext:1})}
+ if(tab=='LP'){if(sel.e!=null)o.lines.push({k:sel.e,c:MG,ext:1});if(sel.f!=null)o.fc.set(sel.f,CYF)}
+ if(tab=='PP'){if(sel.a!=null)o.fc.set(sel.a,MGF);if(sel.b!=null)o.fc.set(sel.b,CYF)}
+ if(tab=='PT'&&pts.length>2)o.tri=pts;return o}
+function labPanel(){$('#panel').innerHTML=`<div class="row">${[['LL','LINES 直線'],['LP','LINE+PLANE'],['PP','PLANES 平面'],['PT','POINTS 点']].map(([k,n])=>`<button class="btn sm${tab==k?' on':''}" data-t="${k}">${n}</button>`).join('')}<button class="btn sm yl" data-a="solid">⟳ ${S1().nm.toUpperCase()}</button></div><div id="info"></div>`;info()}
+/* ---------- HUNT ---------- */
+const PH={cross:'CROSS',par:'ARE PARALLEL TO',skew:'ARE SKEW TO'};
+function genH(){const s=SOLS[Math.random()*2|0],t=pick(['L','L','LP','P']);let b,r,ans,q;
+ if(t=='L'){b=Math.random()*s.E.length|0;r=pick(['cross','par','skew']);ans=s.E.map((e,k)=>k!=b&&rLL(s.E[b],e)==r?k:-1).filter(k=>k>=0);q=`TAP ALL LINES THAT ${PH[r]} LINE ${s.E[b].name}`}
+ else if(t=='LP'){b=Math.random()*s.F.length|0;r=pick(['par','perp']);ans=s.E.map((e,k)=>rLP(e,s.F[b])==r?k:-1).filter(k=>k>=0);q=`TAP ALL LINES ${r=='par'?'PARALLEL TO':'PERPENDICULAR ⊥ TO'} PLANE ${s.F[b].name}`}
+ else{b=Math.random()*s.F.length|0;r=pick(['par','perp']);ans=s.F.map((f,k)=>k!=b&&rPP(s.F[b],f)==r?k:-1).filter(k=>k>=0);q=`TAP ALL PLANES THAT ARE ${r=='par'?'PARALLEL TO':'PERPENDICULAR ⊥ TO'} PLANE ${s.F[b].name}`}
+ return ans.length?{s,t,b,ans:new Set(ans),sel:new Set(),q}:genH()}
+function huntOpts(){const o={lines:[],fc:new Map()};if(H.t=='L')o.lines.push({k:H.b,c:MG,ext:1});else o.fc.set(H.b,MGF);
+ H.sel.forEach(k=>H.t=='P'?o.fc.set(k,GRF):o.lines.push({k,c:GR}));return o}
+function upd(){const b=$('#tk');if(b)b.textContent=H.sel.size}
+function nextHunt(){if(round>=8||lives<1)return end();H=genH();setSolid(SOLS.indexOf(H.s));round++;tmax=tl=35;run=1;$('#hq').textContent=H.q;upd();hud();say('ROUND '+round,'var(--cy)',900)}
+function lockIn(){if(!run)return;const mi=[...H.ans].filter(k=>!H.sel.has(k)).length,wr=[...H.sel].filter(k=>!H.ans.has(k)).length;
+ if(!mi&&!wr){run=0;score+=100+Math.ceil(tl)*3+combo*50;combo++;win();say('PERFECT ✔','var(--gr)',1500);hud();setTimeout(nextHunt,1600)}
+ else{tl=Math.max(.1,tl-5);combo=0;lose();say(`${mi?mi+' MISSING ':''}${wr?wr+' WRONG':''}`,'var(--rd)',1300)}}
+function timeUp(){run=0;lives--;combo=0;lose();H.sel=new Set(H.ans);say('TIME! ANSWERS SHOWN','var(--rd)',1800);hud();setTimeout(nextHunt,2300)}
+/* ---------- BLITZ ---------- */
+const TF=[['Two lines in space always cross or are parallel.',0,'They can be SKEW too!'],['Skew lines are on the same plane.',0,'Skew lines are NOT on one plane.'],['Three points on one line make exactly one plane.',0,'On one line: MANY planes fit.'],
+ ['Three points NOT on one line make exactly one plane.',1,'Like a tripod! 3 legs = 1 plane.'],['Two planes that never meet are parallel.',1,'Parallel planes 平行'],['A line and a plane have three possible positions.',1,'In the plane, crossing, or parallel.'],
+ ['Two crossing lines make one plane.',1,'Yes, exactly one plane.'],['Skew lines never meet.',1,'True, but they are not parallel either.'],['Two planes that cross meet in a line.',1,'The line of intersection 交線'],['If two planes cross at 90°, they are perpendicular.',1,'垂直 ⊥']];
+function genQ(){const t=pick(['LL','LL','LP','LP','PP','TF']),s=pick(SOLS);
+ if(t=='TF'){const f=pick(TF);return{t,s,q:'TRUE OR FALSE?<br>'+f[0],o:['TRUE','FALSE'],a:f[1]?0:1,ex:f[2],lines:[],fc:new Map()}}
+ if(t=='LL'){const r=pick(['cross','par','skew']),pr=[];s.E.forEach((a,i)=>s.E.forEach((b,j)=>i!=j&&rLL(a,b)==r&&pr.push([i,j])));const[i,j]=pick(pr);
+  return{t,s,q:`LINES <span class="mgc">${s.E[i].name}</span> &amp; <span class="cyc">${s.E[j].name}</span>`,o:['CROSS 交わる','PARALLEL 平行','SKEW ねじれ'],a:['cross','par','skew'].indexOf(r),ex:EX[r],lines:[{k:i,c:MG,ext:1},{k:j,c:CY,ext:1}],fc:new Map()}}
+ if(t=='LP'){const r=pick(['in','par','cross','perp']),pr=[];s.E.forEach((e,i)=>s.F.forEach((f,k)=>rLP(e,f)==r&&pr.push([i,k])));const[i,k]=pick(pr);
+  return{t,s,q:`LINE <span class="mgc">${s.E[i].name}</span> &amp; PLANE <span class="cyc">${s.F[k].name}</span>`,o:['IN THE PLANE 含まれる','PARALLEL 平行','CROSSES 交わる','PERPENDICULAR 垂直'],a:['in','par','cross','perp'].indexOf(r),ex:EP[r],lines:[{k:i,c:MG,ext:1}],fc:new Map([[k,CYF]])}}
+ const r=pick(['par','perp','cross']),pr=[];s.F.forEach((f,i)=>s.F.forEach((g,j)=>i<j&&rPP(f,g)==r&&pr.push([i,j])));if(!pr.length)return genQ();const[i,j]=pr[Math.random()*pr.length|0];
+ return{t,s,q:`PLANES <span class="mgc">${s.F[i].name}</span> &amp; <span class="cyc">${s.F[j].name}</span>`,o:['PARALLEL 平行','PERPENDICULAR 垂直','CROSS, NOT 90°'],a:['par','perp','cross'].indexOf(r),
+  ex:r=='par'?'PARALLEL: never meet.':r=='perp'?'PERPENDICULAR: angle between planes = 90°':`They cross at ${ang(s.F[i],s.F[j])}°, not 90°.`,lines:[],fc:new Map([[i,MGF],[j,CYF]])}}
+function nextQ(){if(lives<1)return end();Qn=genQ();setSolid(SOLS.indexOf(Qn.s));V1.vy=.008;round++;tmax=tl=Math.max(7,14-Math.floor(round/4));run=1;
+ $('#q').innerHTML=Qn.q;$('#fb').textContent='';$('.opts').innerHTML=Qn.o.map((o,i)=>`<button class="btn ans" data-n="${i}">${o}</button>`).join('');hud()}
+function ans(i){if(!run)return;run=0;const bs=$$('.ans'),ok=i==Qn.a;bs[Qn.a].classList.add('good');
+ if(ok){score+=100+Math.ceil(tl*10)+combo*20;combo++;win();say(combo>2?'COMBO x'+combo+'!':'NICE!','var(--gr)',700)}else{if(bs[i])bs[i].classList.add('bad');lives--;combo=0;lose();say(i<0?'TIME!':'MISS','var(--rd)',700)}
+ $('#fb').textContent=(ok?'✔ ':'✘ ')+Qn.ex;hud();setTimeout(nextQ,ok?1300:2600)}
+/* ---------- flow ---------- */
+function start(m){mode=m;score=0;lives=3;combo=0;round=0;run=0;sel={};pts=[];$('#game').dataset.m=m;show('game');
+ if(m=='lab'){setSolid(0);tab='LL';labPanel()}
+ else if(m=='hunt'){$('#panel').innerHTML=`<div id="q" style="color:var(--yl)"><span id="hq"></span></div><div style="text-align:center;font-size:9px">TAPPED <b id="tk" class="grc">0</b> · TAP AGAIN TO UNDO</div><button class="btn mg" data-a="lock">LOCK IN ✔</button>`;nextHunt()}
+ else{$('#panel').innerHTML=`<div id="q"></div><div class="opts"></div><div id="fb"></div>`;nextQ()}hud()}
+function onTap(x,y){const p=[x,y];
+ if(mode=='lab'){
+  if(tab=='LL'){const k=hitE(p);if(k<0)return;if(sel.a==null||sel.b!=null)sel={a:k};else sel.b=k}
+  else if(tab=='LP'){const k=hitE(p);if(k>=0)sel.e=k;else{const f=hitF(p);if(f<0)return;sel.f=f}}
+  else if(tab=='PP'){const f=hitF(p);if(f<0)return;if(sel.a==null||sel.b!=null)sel={a:f};else sel.b=f}
+  else{const i=hitV(p);if(i<0)return;const j=pts.indexOf(i);if(j>=0)pts.splice(j,1);else{if(pts.length>=4)pts=[];pts.push(i)}}
+  beep(520,.06);info()}
+ else if(mode=='hunt'&&run){const t=H.t=='P'?hitF(p):hitE(p);if(t<0||(t==H.b&&H.t!='LP'))return;H.sel.has(t)?H.sel.delete(t):H.sel.add(t);beep(480,.06);upd()}}
+function end(){run=0;const h=load(),best=h[mode]||0;if(score>best){h[mode]=score;save(h)}
+ const rk=score>=2500?'SPACE MASTER':score>=1200?'SKEW SLAYER':score>=500?'PLANE PILOT':'ROOKIE';
+ $('#ov').innerHTML=`<h1 style="font-size:30px">GAME<br>OVER</h1><p>SCORE <b class="ylc">${score}</b></p><p class="cyc">${score>best?'★ NEW HIGH SCORE ★':'BEST '+best}</p><p class="mgc">RANK: ${rk}</p>`;show('over')}
+document.body.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
+ if(b.id=='snd'){mute=!mute;b.textContent='SOUND: '+(mute?'OFF':'ON');return}
+ if(b.dataset.n!==undefined)return ans(+b.dataset.n);
+ if(b.dataset.t){tab=b.dataset.t;sel={};pts=[];beep(520,.08);return labPanel()}
+ if(a=='solid'){setSolid(1-si);sel={};pts=[];beep(520,.08);return labPanel()}
+ if(a=='lab'||a=='hunt'||a=='blitz'){beep(660,.1);return start(a)}
+ if(a=='again')return start(mode);if(a=='menu'){run=0;return show('menu')}if(a=='lock')lockIn()});
+bind(V0);bind(V1,onTap);addEventListener('resize',()=>{fit(V0);fit(V1)});
+function loop(t){const dt=Math.min(.05,(t-ms)/1000);ms=t;
+ if($('#menu').classList.contains('on')){if(t-m0>3000){m0=t;const s=pick(SOLS),i=Math.random()*s.E.length|0;let j=Math.random()*s.E.length|0;m0o={s,lines:[{k:i,c:MG,ext:1},{k:j,c:CY,ext:1}]}}
+  spin(V0,.012);render(V0,m0o.s||SOLS[0],m0o)}
+ else if($('#game').classList.contains('on')){if(run){tl-=dt;if(tl<=0)mode=='blitz'?ans(-1):timeUp()}spin(V1,mode=='lab'?.005:.002);
+  render(V1,S1(),mode=='lab'?labOpts():mode=='hunt'&&H?huntOpts():mode=='blitz'&&Qn?{lines:Qn.lines,fc:Qn.fc}:{});if(mode!='lab')hud()}
+ requestAnimationFrame(loop)}
+show('menu');requestAnimationFrame(loop);
+</script></body></html>
