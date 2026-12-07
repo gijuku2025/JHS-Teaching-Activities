@@ -60,6 +60,19 @@ ruby rt{ruby-align:center;font-size:.62em;color:#ffd98a;font-weight:500}
 .opt:active{transform:translateY(3px);box-shadow:none}
 .opt>b{flex:0 0 32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 16px var(--head);background:radial-gradient(circle at 35% 30%,#ffe9a8,#b8862b);color:#241603}
 .opt.hot{border-color:#e8694a;background:linear-gradient(#5a2430,#33131d)}
+.jbtn{font:700 11px var(--body);color:#cfe3ff;background:#ffffff12;border:1px solid #8fb0da88;border-radius:20px;padding:3px 11px;min-height:26px}
+.jbtn[aria-expanded="true"]{background:var(--gold);border-color:var(--gold);color:#241603}
+.jtext{display:block;font-size:14px;line-height:1.7;color:#ffe3a6;border-left:3px solid var(--gold);padding:2px 0 2px 9px;margin-top:5px}
+.jtext[hidden]{display:none}
+.jwrap>.jbtn{margin-top:4px}
+.sub{font-size:12px;color:#cbb988;margin:-5px 0 6px}
+.choice{display:grid;grid-template-columns:1fr 40px;column-gap:6px;align-items:stretch}
+.choice>.jbtn{border-radius:8px;padding:0;font-size:13px}
+.choice>.jtext{grid-column:1/-1}
+.news>p{margin:0}.news .jbtn,#sheet .jbtn{color:#5a3a08;border-color:#8a6a2f;background:#0000000d}
+.news .jbtn[aria-expanded="true"],#sheet .jbtn[aria-expanded="true"]{background:#8a6a2f;color:#fff}
+.news .jtext,#sheet .jtext{color:#5a3a08;border-color:#8a6a2f}
+.go small{font:700 12px var(--body);margin-left:6px;white-space:nowrap}
 .hint{font-size:11px;color:#9db0c8;margin-top:12px;line-height:1.6}
 .chose{margin:8px 0 10px;font-size:13px;color:#c8d6ea;border-left:3px solid var(--gold);padding-left:9px;line-height:1.5}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
@@ -106,7 +119,7 @@ h1{font:900 clamp(30px,6.4vw,62px) var(--head);line-height:1.12;background:linea
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important}#title-card.show{animation:none}}
 @media print{
  html,body{height:auto;overflow:visible;background:#fff}
- #app,#title,.row{display:none!important}
+ #app,#title,.row,.jbtn,.jtext{display:none!important}
  #report{display:block!important;position:static;overflow:visible;background:none;padding:0}
  #sheet{box-shadow:none;border:0;background:#fff;max-width:none}
 }
@@ -425,6 +438,330 @@ const CRISIS={zone:'NATIONAL CRISIS',dist:12,unit:'nm',scene:'crisis',actor:'war
     'Other countries pressure both sides to move back. The danger falls, but now they have a voice in your decisions.')
  ]};
 
+const JA={
+"A foreign fishing boat": "外国の漁船",
+"A fishing boat from Country B is fishing 8 nautical miles from your coast. This is inside your territorial waters.": "B国の漁船が、あなたの国の海岸から8海里の所で漁をしています。ここは領海の中です。",
+"Order the boat to stop fishing and leave your territorial waters.": "漁船に、漁をやめて領海から出るように命令する。",
+"Your coast guard races out and gives the order by radio. The captain keeps his nets in the water.": "沿岸警備隊が急いで向かい、無線で命令します。しかし船長は網を海に入れたままです。",
+"The boat ignores your order. What next?": "漁船は命令を無視しています。次はどうしますか。",
+"Send the coast guard to board the boat.": "沿岸警備隊を漁船に乗り込ませる。",
+"Officers in small boats move alongside. Country B hears about it and sends help.": "警備隊員が小型ボートで近づきます。知らせを聞いたB国は応援を送ります。",
+"The coast guard reaches the boat. Country B’s coast guard is also coming. What do your officers do?": "沿岸警備隊が漁船に着きました。B国の沿岸警備隊も向かっています。隊員に何をさせますか。",
+"Seize the boat and arrest the captain under your law.": "漁船を拿捕し、自国の法律で船長を逮捕する。",
+"You enforce your law. Your fishing communities cheer. Country B protests and detains one of your fishing boats in return.": "法律を実行しました。地元の漁師たちは喜びます。B国は抗議し、仕返しにあなたの国の漁船を1隻拘束します。",
+"Record evidence, then escort the boat out.": "証拠を記録してから、漁船を外まで送り出す。",
+"You have clear video evidence and nobody is hurt. Some citizens ask why the captain was not punished.": "はっきりした映像の証拠があり、けが人もいません。しかし「なぜ船長を罰しないのか」と聞く国民もいます。",
+"Call in the navy to block Country B’s coast guard.": "海軍を呼び、B国の沿岸警備隊を止める。",
+"A fishing problem has become a military problem. Grey warships from both countries now face each other.": "漁業の問題が軍事の問題になりました。両国の軍艦が向かい合っています。",
+"Both navies are now face to face. One mistake could start a fight. What is your order?": "両国の海軍が向かい合っています。一つのミスで戦いが始まるかもしれません。どんな命令を出しますか。",
+"Hold your position. Keep the navy there until Country B leaves.": "その場にとどまる。B国が去るまで海軍を置き続ける。",
+"The ships watch each other for nine days. Country B finally withdraws, but the operation is very expensive and fishing boats from both countries are afraid to go out.": "両国の船は9日間にらみ合います。ついにB国は撤退しますが、費用は非常に大きく、両国の漁船は怖くて漁に出られません。",
+"Fire a warning shot into the sea.": "海に向けて威嚇射撃をする。",
+"The shot hits only water, but the world is shocked. Country B puts its navy on high alert. Other countries ask both sides to stop before someone is hurt.": "弾は海に落ちただけですが、世界は衝撃を受けます。B国の海軍は厳戒態勢に入ります。他の国々は、けが人が出る前にやめるよう両国に求めます。",
+"Country B’s warships are moving closer. This is your last chance to control the crisis.": "B国の軍艦が近づいています。危機を抑える最後のチャンスです。",
+"Use the emergency hotline to talk to Country B’s leader.": "緊急連絡回線で、B国の指導者と話す。",
+"After a long night of talks, both navies move back. Nobody is hurt, but trust will take years to repair.": "一晩中の話し合いの後、両国の海軍は下がります。けが人はいませんが、信頼を取り戻すには何年もかかります。",
+"Send more warships and fighter jets.": "軍艦と戦闘機をさらに送る。",
+"The sea and sky fill with military forces. No one fires, but investors leave, trade slows, and families near the coast are frightened.": "海も空も軍でいっぱいになります。だれも撃ちませんが、投資家は去り、貿易は減り、海岸の近くの家族は怖がります。",
+"Open a hotline and agree that both navies will move back together.": "緊急連絡回線を開き、両国の海軍が一緒に下がることに合意する。",
+"Both sides can say they did not lose. The ships go home. Some of your citizens say you were too soft.": "どちらも「負けていない」と言えます。船は帰ります。「弱腰だ」と言う国民もいます。",
+"Send a navy warship to push the boat out.": "海軍の軍艦を送り、漁船を追い出す。",
+"The boat flees, but Country B says you threatened civilians and sends its own warship.": "漁船は逃げます。しかしB国は「民間人をおどした」と言い、軍艦を送ります。",
+"Record video and send a formal protest to Country B.": "映像を記録し、B国に正式に抗議する。",
+"Your evidence is strong. Country B promises to check, but the boat takes a full load of fish before leaving. Local fishers are angry.": "強い証拠があります。B国は調べると約束しますが、漁船は魚をたくさんとってから去ります。地元の漁師は怒っています。",
+"Contact Country B’s government and ask it to explain why the boat is fishing there.": "B国の政府に連絡し、なぜそこで漁をしているのか説明を求める。",
+"Your diplomats make contact. Two days later, Country B replies.": "外交官が連絡を取ります。2日後、B国から返事が来ます。",
+"Country B says: “These are traditional fishing grounds of our people.” The boat is still there.": "B国は「そこは我が国の人々の伝統的な漁場だ」と言います。漁船はまだいます。",
+"Say clearly that these are your waters and send the coast guard.": "「ここは我が国の海だ」とはっきり言い、沿岸警備隊を送る。",
+"The boat leaves when the coast guard arrives. Your claim is clear, but talks become colder.": "沿岸警備隊が着くと漁船は去ります。主張ははっきりしましたが、話し合いは冷たくなります。",
+"Offer a limited fishing permit with a fee.": "料金を取り、制限つきの漁業許可を出す。",
+"Country B accepts. You earn money and gain a friendlier neighbour, but some fishers say you gave away their fish.": "B国は受け入れます。お金が入り、関係は良くなります。しかし「私たちの魚をゆずった」と言う漁師もいます。",
+"Wait for more talks.": "さらに話し合いを待つ。",
+"While you wait, ten more boats arrive, protected by a Country B patrol ship. Waiting can also send a message.": "待っている間に、B国の巡視船に守られた漁船がさらに10隻来ます。「待つ」こともメッセージになります。",
+"Eleven foreign boats are now fishing inside your territorial waters.": "今、11隻の外国船が領海の中で漁をしています。",
+"Send the navy to remove them all.": "海軍を送り、全部を追い出す。",
+"Your warships arrive. Country B’s patrol ship refuses to move.": "軍艦が到着します。B国の巡視船は動こうとしません。",
+"Ask other countries to publicly support your rights.": "自国の権利を公に支持するよう、他の国々に頼む。",
+"Under international pressure, the fleet slowly leaves. It takes weeks, and fish numbers are lower.": "国際的な圧力を受け、船団はゆっくり去ります。何週間もかかり、魚の数は減りました。",
+"Allow the boat to finish this time, but warn Country B that it must not happen again.": "今回は漁を終えることを許すが、二度としないようB国に警告する。",
+"The boat finishes and leaves. Country B thanks you for your patience.": "漁船は漁を終えて去ります。B国は、がまんしてくれたことに感謝します。",
+"One month later, five boats from Country B return to the same place.": "1か月後、B国の漁船5隻が同じ場所に戻ってきます。",
+"Seize one boat as a warning to the others.": "他の船への警告として、1隻を拿捕する。",
+"Your coast guard moves in. The other boats call for help.": "沿岸警備隊が動きます。他の漁船は助けを呼びます。",
+"Make a written fishing agreement with clear limits.": "はっきりした制限のある漁業協定を文書で結ぶ。",
+"Both sides sign. The rules are clear now, although checking them costs money every year.": "両国が署名します。ルールは明確になりましたが、守られているか調べるのに毎年お金がかかります。",
+"Warn them again.": "もう一度警告する。",
+"The boats stay. Other countries notice that your warnings have no action behind them.": "漁船は残ります。警告しても行動しないことに、他の国々が気づきます。",
+"Fishing in your EEZ": "EEZでの漁",
+"A fishing boat from Country B is fishing 100 nautical miles from your coast. This is inside your EEZ, where your country has fishing rights.": "B国の漁船が、海岸から100海里の所で漁をしています。ここはあなたの国に漁業の権利があるEEZ（排他的経済水域）の中です。",
+"Tell the boat to stop fishing because your country has fishing rights in this area.": "ここは自国に漁業の権利があるので、漁をやめるように言う。",
+"Your patrol ship delivers the message. The boat’s captain turns off his radio.": "巡視船がメッセージを伝えます。漁船の船長は無線を切ります。",
+"The boat continues fishing. What next?": "漁船は漁を続けています。次はどうしますか。",
+"Inspect and seize the boat.": "漁船を検査して拿捕する。",
+"Your officers prepare to board. Country B’s coast guard changes course toward you.": "隊員が乗り込む準備をします。B国の沿岸警備隊がこちらに向かってきます。",
+"Fly a patrol aircraft over it and publish the photos.": "哨戒機を上空に飛ばし、写真を公開する。",
+"News around the world shows the photos. The embarrassed boat leaves.": "世界中のニュースで写真が流れます。恥ずかしくなった漁船は去ります。",
+"Send fighter jets low over the boat.": "戦闘機を漁船の上に低く飛ばす。",
+"The boat leaves quickly, but the fishers say they feared for their lives. Many countries criticise you for using too much force.": "漁船はすぐに去りますが、漁師は「命の危険を感じた」と言います。多くの国が「力の使いすぎだ」と批判します。",
+"Contact Country B and try to agree on rules for fishing in your EEZ.": "B国に連絡し、EEZでの漁のルールに合意できるよう話し合う。",
+"Country B agrees to meet. Experts from both countries bring maps and fish data.": "B国は会うことに同意します。両国の専門家が地図と魚のデータを持ってきます。",
+"Country B asks to catch a large amount of fish every year.": "B国は、毎年たくさんの魚をとりたいと言います。",
+"Accept, if Country B pays a high fee.": "B国が高い料金を払うなら、受け入れる。",
+"Your government earns money. After some years, your own fishers find fewer fish.": "政府はお金を得ます。数年後、自国の漁師がとれる魚が減ります。",
+"Allow only a small, scientific limit.": "科学的な、少ない量だけを認める。",
+"The fish are protected. Country B is disappointed but signs.": "魚は守られます。B国はがっかりしますが、署名します。",
+"Walk away from the talks.": "話し合いをやめる。",
+"Country B says it will keep fishing anyway, now with a patrol ship for protection.": "B国は「それでも漁を続ける」と言います。今度は巡視船が漁船を守ります。",
+"A Country B patrol ship is guarding the fishing boat inside your EEZ.": "B国の巡視船が、EEZの中で漁船を守っています。",
+"Send your navy to face the patrol ship.": "海軍を送り、巡視船に向かわせる。",
+"Your destroyer arrives at full speed.": "駆逐艦が全速力で到着します。",
+"Return to the talks with a new offer.": "新しい提案を持って、話し合いに戻る。",
+"It is not easy to go back, but a deal is finally made. The patrol ship leaves.": "戻るのは簡単ではありませんが、最後に合意できます。巡視船は去ります。",
+"Allow the boat to continue this time, but introduce a system to monitor foreign fishing boats in your EEZ.": "今回は漁を続けさせるが、EEZ内の外国漁船を監視するシステムを作る。",
+"You launch drones and satellite tracking. It is expensive, but now you can see everything.": "ドローンと衛星で追跡を始めます。お金はかかりますが、すべてが見えるようになります。",
+"The system finds 30 foreign boats fishing without permission.": "システムは、無許可で漁をする外国船を30隻見つけます。",
+"Send patrol ships to remove them.": "巡視船を送り、追い出す。",
+"Your ships spread out across the sea. Country B answers.": "あなたの船が海に広がります。B国も対応してきます。",
+"Show the data to Country B and require licences.": "データをB国に見せ、許可証を義務にする。",
+"The evidence is hard to deny. Most boats apply for licences and pay.": "証拠は否定できません。ほとんどの漁船が許可証を申し込み、料金を払います。",
+"Keep watching and collect more data.": "監視を続け、もっとデータを集める。",
+"Your data is excellent, but the fish are disappearing. Knowing is not the same as acting.": "データはすばらしいですが、魚は減っています。知ることと行動することは同じではありません。",
+"An aircraft in your airspace": "領空に入った航空機",
+"An aircraft from Country B enters your country’s airspace without permission. It is flying below 100 km.": "B国の航空機が、許可なくあなたの国の領空に入りました。高度100kmより下を飛んでいます。",
+"Contact Country B immediately and demand an explanation.": "すぐにB国に連絡し、説明を要求する。",
+"Your message is sent at once. Meanwhile the aircraft keeps flying toward your capital.": "すぐにメッセージを送ります。その間も、航空機は首都に向かって飛び続けます。",
+"Country B says it is a “navigation mistake”. The aircraft has not turned around.": "B国は「飛行ルートのミスだ」と言います。しかし航空機はまだ引き返しません。",
+"Scramble fighter jets to intercept it.": "戦闘機を緊急発進させ、要撃する。",
+"Two fighters take off in less than five minutes.": "5分もかからずに、戦闘機2機が飛び立ちます。",
+"Your fighter jets are flying beside the aircraft. Country B sends its own fighter jets. What now?": "戦闘機が航空機の横を飛んでいます。B国も戦闘機を送ってきます。どうしますか。",
+"Escort the aircraft out of your airspace and keep a safe distance.": "安全な距離を保ちながら、航空機を領空の外まで送り出す。",
+"The pilots stay professional. The aircraft leaves. Your country shows that it can defend its airspace without using weapons.": "パイロットは冷静です。航空機は去ります。武器を使わずに領空を守れることを示しました。",
+"Force the aircraft to land at your airport.": "航空機を自国の空港に強制着陸させる。",
+"The aircraft lands. You hold the crew and study the equipment. Country B is furious and calls this an attack on its people.": "航空機は着陸します。乗員を拘束し、機器を調べます。B国は激しく怒り、「国民への攻撃だ」と言います。",
+"Country B demands the crew and aircraft back today.": "B国は、今日中に乗員と機体を返すよう要求します。",
+"Return the crew after talks, in exchange for a promise.": "話し合いの後、約束と引きかえに乗員を返す。",
+"The crew goes home. Country B quietly promises more careful flights. It is a compromise: neither side gets everything.": "乗員は帰ります。B国は、もっと注意して飛ぶとひそかに約束します。これは妥協です。どちらもすべては得られません。",
+"Keep the crew and put your forces on alert.": "乗員を返さず、軍を警戒態勢にする。",
+"Country B stops buying your products and moves warships toward your coast. A small air incident is now a national crisis.": "B国はあなたの国の製品を買うのをやめ、軍艦を海岸に向かわせます。小さな空の事件が、国の危機になりました。",
+"Fly very close to frighten the other pilots.": "すぐ近くを飛んで、相手のパイロットを怖がらせる。",
+"Two jets almost crash. A wing is damaged and one pilot makes an emergency landing. Flying dangerously can start a conflict by accident.": "2機の戦闘機がもう少しで衝突します。翼がこわれ、1人が緊急着陸します。危険な飛行は、事故から争いを始めることがあります。",
+"Guide the pilot out by radio.": "無線でパイロットを外へ誘導する。",
+"The aircraft turns away. It really may have been a mistake. Or it may have been taking photos.": "航空機は向きを変えて去ります。本当にミスだったのかもしれません。写真をとっていたのかもしれません。",
+"Close the airspace to all Country B airlines.": "B国のすべての航空会社に、領空の通行を禁止する。",
+"The message is strong, but tourists are stuck and businesses lose money.": "強いメッセージになりますが、旅行者は帰れなくなり、企業は損をします。",
+"Monitor the aircraft and collect information before deciding what action to take.": "行動を決める前に、航空機を監視して情報を集める。",
+"Radar operators follow every movement. You learn that it carries cameras and listening equipment.": "レーダーですべての動きを追います。カメラと盗聴の機器を積んでいることがわかります。",
+"The aircraft is now flying near your military base.": "航空機は今、軍の基地の近くを飛んでいます。",
+"Scramble fighter jets.": "戦闘機を緊急発進させる。",
+"Your jets roar into the sky.": "戦闘機がごう音を立てて空へ上がります。",
+"Send a radio warning: “Leave now or be intercepted.”": "無線で警告する。「すぐに出ていかなければ要撃する。」",
+"After a tense minute, the aircraft turns back. It already has some photos.": "緊張の1分の後、航空機は引き返します。すでに写真はとられています。",
+"Continue to monitor quietly.": "静かに監視を続ける。",
+"The aircraft goes home with information about your base. You also learned about its equipment, but citizens ask why nothing was done.": "航空機は基地の情報を持って帰ります。こちらも機器の情報を得ましたが、「なぜ何もしなかったのか」と国民は聞きます。",
+"Make a formal complaint to Country B and ask it to promise that this will not happen again.": "B国に正式に抗議し、二度としないと約束するよう求める。",
+"Your complaint is delivered and recorded. This creates an official history of the event.": "抗議が届けられ、記録されます。事件の公式な歴史が残ります。",
+"Country B refuses to promise. Next week, another aircraft enters.": "B国は約束を拒みます。次の週、また別の航空機が入ってきます。",
+"Scramble fighter jets this time.": "今度は戦闘機を緊急発進させる。",
+"The alarm sounds and the pilots run to their jets.": "警報が鳴り、パイロットは戦闘機へ走ります。",
+"Take the matter to the United Nations.": "この問題を国際連合に持ちこむ。",
+"Many countries hear your case. It is slow, but Country B now has to explain itself in public.": "多くの国があなたの話を聞きます。時間はかかりますが、B国は公の場で説明しなければなりません。",
+"Agree on new rules for aircraft near the border.": "国境近くを飛ぶ航空機の新しいルールに合意する。",
+"Both countries set up a notice system. Flights continue nearby, but surprises become rare.": "両国は事前に知らせるしくみを作ります。近くの飛行は続きますが、突然の出来事は少なくなります。",
+"Mining in your EEZ": "EEZでの鉱物の採掘",
+"A company from Country B wants to mine minerals 150 nautical miles from your coast. This is inside your EEZ, where your country has mining rights.": "B国の会社が、海岸から150海里の所で鉱物を掘りたいと言っています。ここはあなたの国に採掘の権利があるEEZの中です。",
+"Refuse permission because your country wants to protect its natural resources.": "自国の天然資源を守りたいので、許可しない。",
+"The seabed stays untouched. The company is not happy.": "海底はそのまま残ります。会社は不満です。",
+"Later, the company’s survey ship secretly returns and tests the seabed.": "その後、会社の調査船がひそかに戻り、海底を調べます。",
+"Send the coast guard to stop it.": "沿岸警備隊を送り、やめさせる。",
+"The coast guard stops the work. A Country B warship appears on the horizon.": "沿岸警備隊が作業を止めます。水平線にB国の軍艦が現れます。",
+"The warship says it will “protect our company”.": "軍艦は「我が国の会社を守る」と言います。",
+"Send your navy.": "海軍を送る。",
+"Your fleet moves out.": "艦隊が出動します。",
+"Take the case to an international court.": "国際裁判所に訴える。",
+"The court process takes two years, but the law supports your mining rights in your EEZ.": "裁判は2年かかりますが、法律はEEZでのあなたの採掘の権利を認めます。",
+"Fine the company and demand its data.": "会社に罰金を科し、データを要求する。",
+"The company pays to avoid being banned. You also receive useful seabed data.": "会社は、締め出されないようにお金を払います。役に立つ海底のデータも手に入ります。",
+"Do nothing; testing is a small problem.": "何もしない。調査は小さな問題だ。",
+"Soon the company knows more about your seabed than you do.": "やがて会社は、あなたよりもあなたの海底にくわしくなります。",
+"Allow the company to apply for permission and pay your country for the right to mine.": "会社が許可を申請し、採掘権の料金を国に払うことを認める。",
+"The company pays, and a mining platform is built. Money flows into your budget.": "会社はお金を払い、採掘施設が建ちます。国の予算にお金が入ります。",
+"Scientists report that the mining is damaging fish and the seabed.": "科学者は、採掘が魚と海底を傷つけていると報告します。",
+"Stop the mining immediately.": "すぐに採掘をやめさせる。",
+"The sea can begin to recover. Country B’s company demands its money back.": "海は回復し始めます。B国の会社はお金を返すよう要求します。",
+"Add strict environmental rules and inspections.": "きびしい環境のルールと検査を加える。",
+"Damage is reduced but not zero. Profits are lower, and the work continues under your control.": "被害は減りますが、ゼロではありません。利益は下がり、作業はあなたの管理のもとで続きます。",
+"Continue, because the economy needs the money.": "経済にお金が必要なので、続ける。",
+"Schools and roads get new funding. Fishing towns lose their catch and protest.": "学校や道路に新しい予算がつきます。漁業の町は魚がとれなくなり、抗議します。",
+"Discuss a possible agreement with Country B so that both countries can benefit from the project.": "両国が利益を得られるように、B国と合意の可能性を話し合う。",
+"Both governments sit down together. A joint project looks possible.": "両国の政府が席につきます。共同の事業ができそうです。",
+"Country B offers technology but wants 60% of the profit.": "B国は技術を提供しますが、利益の60%を求めます。",
+"Accept the offer.": "提案を受け入れる。",
+"Mining starts quickly. Critics say your country gave away its own resources.": "採掘はすぐに始まります。「自国の資源を手放した」と批判されます。",
+"Insist on 50% or more, because it is your EEZ.": "自国のEEZなので、50%以上をゆずらない。",
+"Talks take a year, but you get a fairer share.": "話し合いは1年かかりますが、より公平な分け前を得ます。",
+"Cancel the talks.": "話し合いを中止する。",
+"You keep full control, but without the technology the minerals stay on the seabed.": "すべての管理権は残りますが、技術がないので鉱物は海底に眠ったままです。",
+"A spacecraft above your country": "国の上空の宇宙船",
+"A spacecraft from Country B travels 150 km above your country. According to the chapter, this is outer space.": "B国の宇宙船が、あなたの国の上空150kmを飛んでいます。教科書の章では、ここは宇宙空間です。",
+"Allow the spacecraft to continue because outer space does not belong to any country.": "宇宙空間はどの国のものでもないので、そのまま飛ばせる。",
+"You follow the rule that no country owns outer space. The spacecraft passes over again and again.": "どの国も宇宙を所有できないというルールを守ります。宇宙船は何度も上空を通ります。",
+"Experts think the spacecraft is taking detailed photos of your military bases.": "専門家は、宇宙船が軍の基地のくわしい写真をとっていると考えています。",
+"Launch your own satellite to watch Country B.": "B国を監視するために、自国の衛星を打ち上げる。",
+"Now both countries watch each other. A space race has begun.": "両国がたがいに監視し合います。宇宙の競争が始まりました。",
+"Protect your secrets by covering and moving equipment.": "機器をかくしたり動かしたりして、秘密を守る。",
+"It costs effort, but you protect information without starting a quarrel.": "手間はかかりますが、けんかをせずに情報を守れます。",
+"Declare that your airspace now goes up to 200 km.": "自国の領空は200kmまでだと宣言する。",
+"Other countries reject your claim. One country cannot simply change shared rules by itself.": "他の国々は認めません。一つの国だけで、みんなのルールを変えることはできません。",
+"Contact Country B to ask what the spacecraft is doing and why it is travelling there.": "B国に連絡し、宇宙船が何を、なぜしているのか聞く。",
+"Country B answers: “It is a weather research mission.”": "B国は「気象研究のためです」と答えます。",
+"Your scientists are not sure this is true.": "自国の科学者は、本当かどうかわからないと言います。",
+"Ask Country B to share the mission data.": "任務のデータを共有するようB国に頼む。",
+"Country B shares some data. It helps your weather forecasts, though you cannot know what is hidden.": "B国はデータの一部を共有します。天気予報に役立ちますが、何がかくされているかはわかりません。",
+"Announce that you may disable the spacecraft.": "宇宙船を使えなくするかもしれない、と発表する。",
+"Fighter jets cannot even fly that high, but your threat frightens the world. Country B puts its forces on alert.": "戦闘機はそんなに高く飛べませんが、その脅しは世界を不安にします。B国は軍を警戒態勢にします。",
+"Destroying a spacecraft would create dangerous debris that could hit any country’s satellites.": "宇宙船を破壊すると危険な破片が出て、どの国の衛星にも当たるかもしれません。",
+"Withdraw the threat and propose talks.": "脅しを取り下げ、話し合いを提案する。",
+"Tension falls. You lose some face, but space stays safe for everyone.": "緊張は下がります。少しメンツを失いますが、宇宙はみんなにとって安全なままです。",
+"Keep the threat in place.": "脅しを続ける。",
+"Countries stop sharing space technology with you. Both militaries remain on alert.": "他の国々は宇宙技術を共有しなくなります。両国の軍は警戒を続けます。",
+"Accept the answer and keep tracking it.": "答えを受け入れ、追跡を続ける。",
+"Relations stay calm. Your tracking station will notice if its behaviour changes.": "関係はおだやかです。動きが変われば、追跡施設が気づきます。",
+"Discuss international rules with other countries to help prevent problems involving spacecraft in the future.": "将来の宇宙船の問題を防ぐために、他の国々と国際ルールを話し合う。",
+"Twenty countries join the discussion. Country B is invited too.": "20か国が話し合いに参加します。B国も招かれます。",
+"Countries disagree about how strict the new rules should be.": "新しいルールのきびしさについて、国々の意見が分かれます。",
+"Push for strict rules that everyone must follow.": "全員が守るきびしいルールを強くすすめる。",
+"Rules are strong, but several powerful countries refuse to join.": "ルールは強いですが、いくつかの大国は参加を断ります。",
+"Accept weaker rules so that more countries join.": "多くの国が参加できるように、ゆるいルールを受け入れる。",
+"Almost everyone signs. The rules are weak, but it is a start.": "ほぼすべての国が署名します。ルールは弱いですが、第一歩です。",
+"Make a small agreement with friendly countries only.": "仲の良い国々だけで小さな合意を作る。",
+"It is quick, but Country B feels the group is against it.": "早くできますが、B国は「自分たちに対抗するグループだ」と感じます。",
+"A dispute over minerals": "鉱物をめぐる争い",
+"Your country and Country B both want to mine minerals from a continental shelf near their coasts. The two countries disagree about who has the right to mine there.": "あなたの国とB国は、両国の海岸に近い大陸棚の鉱物を掘りたいと考えています。どちらに権利があるか、意見が合いません。",
+"Begin negotiations with Country B to try to reach an agreement.": "合意をめざして、B国と交渉を始める。",
+"The two teams meet. After three months, they still disagree about the border.": "両国の代表が会います。3か月たっても、境界について合意できません。",
+"Country B suddenly sends a drilling ship into the disputed area.": "B国が突然、争いのある海域に掘削船を送ります。",
+"Send your navy to stop the drilling ship.": "海軍を送り、掘削船を止める。",
+"Your warships move in. Country B’s navy is already there.": "軍艦が向かいます。B国の海軍はもうそこにいます。",
+"Pause talks and protest until the ship leaves.": "交渉を中断し、船が去るまで抗議する。",
+"The ship leaves after international criticism. The talks must start again.": "国際的な批判の後、船は去ります。交渉はやり直しです。",
+"Propose joint mining and share the profit.": "共同で採掘し、利益を分けることを提案する。",
+"Both countries earn money. The border question is not solved, only postponed.": "両国がお金を得ます。境界の問題は解決せず、後回しになっただけです。",
+"Ask an international organisation to help the two countries solve the disagreement peacefully.": "平和的な解決を助けてもらうよう、国際機関に頼む。",
+"Judges study maps, history and science. It takes years.": "裁判官が地図、歴史、科学を調べます。何年もかかります。",
+"The decision gives you only 40% of the area. What do you do?": "判決で、あなたの国はその海域の40%だけになりました。どうしますか。",
+"Accept the decision.": "判決を受け入れる。",
+"Some citizens are upset, but mining can begin safely and your country is trusted to respect law.": "不満な国民もいますが、安全に採掘を始められます。法を守る国として信頼されます。",
+"Reject it and send ships to the whole area.": "判決を拒み、海域全体に船を送る。",
+"Other countries say you broke your promise. Country B’s navy comes to defend its part.": "他の国々は「約束を破った」と言います。B国の海軍が、自分の区域を守りに来ます。",
+"Accept it, but ask to negotiate sharing.": "受け入れるが、分け合う交渉を求める。",
+"Country B agrees to share a little. Patience brings a small improvement.": "B国は少し分けることに同意します。がまん強さが小さな改善を生みます。",
+"Suggest that both countries stop mining in the disputed area until an agreement is reached.": "合意するまで、両国とも争いのある海域で採掘をやめることを提案する。",
+"Country B agrees. The drills stop and the sea is quiet. No one earns money.": "B国は同意します。掘削は止まり、海は静かになります。だれもお金を得られません。",
+"Satellite images show that Country B is secretly drilling.": "衛星写真で、B国がひそかに掘っていることがわかります。",
+"Publish the images to the world.": "写真を世界に公開する。",
+"Country B loses trust internationally and stops drilling.": "B国は国際的な信頼を失い、掘削をやめます。",
+"Start drilling too.": "自分たちも掘り始める。",
+"Both sides drill, and both send ships to guard their platforms.": "両国が掘り、どちらも施設を守る船を送ります。",
+"Guard ships from both countries nearly collide beside the platforms.": "両国の警備の船が、施設のそばで衝突しそうになります。",
+"Send more warships to guard your platform.": "施設を守るために、もっと軍艦を送る。",
+"The area is now full of warships.": "その海域は軍艦でいっぱいになりました。",
+"Agree on safety rules at sea.": "海の安全ルールに合意する。",
+"Ships keep a safe distance. Drilling continues while diplomats argue.": "船は安全な距離を保ちます。外交官が議論する間も、掘削は続きます。",
+"Raise it privately with Country B.": "B国にこっそり問題を伝える。",
+"Country B stops quietly. It keeps the information it already collected.": "B国は静かにやめます。しかし、集めた情報は持ったままです。",
+"A foreign navy ship": "外国の軍艦",
+"A navy ship from Country B enters your territorial waters, 8 nautical miles from your coast, and begins military exercises.": "B国の軍艦が、海岸から8海里の領海に入り、軍事演習を始めました。",
+"Contact the ship and demand that it stop the exercises and leave your territorial waters.": "軍艦に連絡し、演習をやめて領海から出るよう要求する。",
+"Your radio order is clear. The warship continues to fire into the sea.": "無線の命令ははっきり伝わります。しかし軍艦は海への射撃を続けます。",
+"The captain replies: “We will finish our exercises.”": "艦長は「演習は最後まで行う」と答えます。",
+"Send your navy to block its path.": "海軍を送り、進路をふさぐ。",
+"Your destroyer cuts across the water. More Country B ships appear.": "駆逐艦が相手の前を横切ります。B国の船がさらに現れます。",
+"Scramble fighter jets as a show of strength.": "力を示すために、戦闘機を緊急発進させる。",
+"Your fighters thunder over the warship. Country B launches its own jets.": "戦闘機が軍艦の上をごう音で飛びます。B国も戦闘機を発進させます。",
+"Send an urgent protest to Country B’s leader.": "B国の指導者に緊急の抗議を送る。",
+"The ship leaves six hours later. International law was on your side, but people watched a foreign navy train near their homes.": "軍艦は6時間後に去ります。国際法はあなたの味方でしたが、人々は家の近くで外国の海軍が訓練するのを見ました。",
+"Send a government ship to monitor the situation and make sure there is no danger.": "政府の船を送り、状況を監視して危険がないか確かめる。",
+"Your ship stays close, filming. The exercises move toward local fishing boats.": "船は近くで撮影を続けます。演習が地元の漁船の方へ移ってきます。",
+"Your fishing boats are now in danger.": "地元の漁船が危険になりました。",
+"Place your ship between the warship and the fishers.": "軍艦と漁船の間に、自国の船を入れる。",
+"Your crew is brave. The ships scrape each other. Nobody is badly hurt, and the video spreads worldwide.": "乗組員は勇敢です。船同士がこすれます。大けがをした人はなく、映像は世界中に広がります。",
+"Call in the navy.": "海軍を呼ぶ。",
+"Grey warships race to the area.": "軍艦がその海域へ急ぎます。",
+"Move the fishing boats away and keep watching.": "漁船を避難させ、監視を続ける。",
+"Everyone is safe. But the fishers lose a week of work, and Country B finishes its exercises.": "全員無事です。しかし漁師は1週間仕事ができず、B国は演習を終えます。",
+"Contact Country B’s government to discuss the incident and prevent it from happening again.": "B国の政府に連絡し、今回の事件と再発防止を話し合う。",
+"Ministers speak by video. The exercises continue during the meeting.": "大臣がビデオで話します。会議の間も演習は続きます。",
+"Country B says it will stop only if you cancel your own exercises with a friendly country.": "B国は「あなたが友好国との演習を中止するなら、やめる」と言います。",
+"Agree: both sides limit exercises near each other.": "合意する。両国とも、相手の近くでの演習を制限する。",
+"The sea becomes calmer. Your friendly country worries about your promise.": "海はおだやかになります。友好国は、その約束を心配します。",
+"Refuse and invite your friend’s navy to join you now.": "断り、今すぐ友好国の海軍を招く。",
+"Three countries’ warships are now near your coast.": "3か国の軍艦が、海岸の近くに集まりました。",
+"Refuse politely and protest formally.": "ていねいに断り、正式に抗議する。",
+"The warship finally leaves. The argument is not finished.": "軍艦はやっと去ります。議論は終わっていません。",
+"A cargo ship in international waters": "公海の貨物船",
+"A cargo ship from Country B is travelling 300 nautical miles from your coast. It is outside your EEZ, in international waters.": "B国の貨物船が、海岸から300海里の所を進んでいます。EEZの外の公海です。",
+"Allow the ship to continue its journey because international waters are open to all countries.": "公海はすべての国に開かれているので、そのまま航行させる。",
+"The ship sails on. Free sea travel helps trade for everyone, including you.": "船は進みます。自由な航行は、あなたの国をふくむ、みんなの貿易を助けます。",
+"Soon the ship sends an emergency call: pirates are approaching!": "まもなく、船から緊急連絡が来ます。「海賊が近づいている！」",
+"Send your navy to help.": "海軍を送って助ける。",
+"Your warship scares away the pirates. Country B thanks you. A military ship can also be used to protect people.": "軍艦が海賊を追い払います。B国は感謝します。軍の船は、人を守るためにも使えます。",
+"Ask nearby countries to help together.": "近くの国々に、一緒に助けるよう頼む。",
+"A shared patrol arrives. Help is slower, but the cost is shared.": "共同の巡視隊が来ます。助けは遅くなりますが、費用は分け合えます。",
+"Do not get involved.": "関わらない。",
+"The ship is damaged. Shipping companies begin avoiding your region.": "貨物船は被害を受けます。船会社はこの地域を避け始めます。",
+"Monitor the ship from a distance in case it creates a problem for your country.": "自国に問題が起きないように、遠くから船を監視する。",
+"Your patrol aircraft watches. Intelligence officers say the ship may carry weapons.": "哨戒機が見張ります。情報部は、船が武器を運んでいるかもしれないと言います。",
+"You have a report, but no proof.": "報告はありますが、証拠はありません。",
+"Stop and search the ship anyway.": "それでも船を止めて調べる。",
+"Your sailors find only machine parts. Stopping a foreign ship in international waters without a legal reason breaks international law.": "見つかったのは機械の部品だけでした。法的な理由なく公海で外国船を止めることは、国際法違反です。",
+"Country B sends warships and demands an apology.": "B国は軍艦を送り、謝罪を要求します。",
+"Apologise and pay for the delay.": "謝罪し、遅れた分のお金を払う。",
+"It is embarrassing, but the crisis ends.": "はずかしいことですが、危機は終わります。",
+"Refuse to apologise.": "謝罪を拒む。",
+"Your navy faces theirs far from home.": "母国から遠い海で、両国の海軍が向かい合います。",
+"Share the report with other countries and Country B.": "報告を、他の国々とB国に伝える。",
+"Country B allows an inspection at the next port. The problem is solved legally.": "B国は次の港での検査を認めます。問題は法にしたがって解決します。",
+"Keep watching until it leaves the region.": "この地域を出るまで見張り続ける。",
+"Nothing happens near you. You will never know for certain what was inside.": "近くでは何も起きません。中に何があったか、確かなことはわからないままです。",
+"Work with other countries to protect the freedom and safety of ships travelling in international waters.": "公海を通る船の自由と安全を守るために、他の国々と協力する。",
+"An international patrol is created. Your country pays part of the cost.": "国際的な巡視隊ができます。あなたの国は費用の一部を払います。",
+"Country B asks to join the patrol with its warships.": "B国が、軍艦で巡視隊に参加したいと言います。",
+"Welcome Country B.": "B国を歓迎する。",
+"Sailors from both countries work side by side. Trust grows.": "両国の船員がならんで働きます。信頼が深まります。",
+"Say no, because you do not trust it yet.": "まだ信頼できないので、断る。",
+"Country B starts a rival patrol. Two groups now watch the same sea.": "B国は対抗する巡視隊を作ります。二つのグループが同じ海を見張ります。",
+"Let it join with clear rules.": "はっきりしたルールをつけて参加させる。",
+"A careful partnership begins. Trust must be built step by step.": "慎重な協力が始まります。信頼は一歩ずつ作るものです。",
+"The crisis point": "危機の分かれ道",
+"Your earlier decisions have raised tension to a dangerous level. Country B’s fleet is gathering at the edge of your territorial waters. Aircraft are in the sky.": "これまでの決断で、緊張が危険なレベルになりました。B国の艦隊が領海のすぐ外に集まっています。空には航空機がいます。",
+"Send the whole navy and scramble fighter jets.": "全海軍を送り、戦闘機を緊急発進させる。",
+"Military intervention begins. Your fleet forms a line across the sea.": "軍事行動が始まります。艦隊が海に列を作ります。",
+"Call Country B’s leader on the emergency hotline.": "緊急連絡回線で、B国の指導者に電話する。",
+"The call lasts four hours.": "電話は4時間続きます。",
+"Country B will pull back if you also give something.": "B国は、あなたも何かをゆずるなら下がると言います。",
+"Agree to hold regular talks and warn each other about exercises.": "定期的に話し合い、演習を事前に知らせ合うことに合意する。",
+"Both fleets go home. The crisis is over, for now.": "両国の艦隊は帰ります。危機は、今のところ終わりました。",
+"Give nothing, but promise not to attack.": "何もゆずらないが、攻撃しないと約束する。",
+"The fleets move back slowly. They could return.": "艦隊はゆっくり下がります。また戻るかもしれません。",
+"Ask the United Nations and friendly countries to step in.": "国際連合と友好国に、間に入ってもらう。",
+"Other countries pressure both sides to move back. The danger falls, but now they have a voice in your decisions.": "他の国々が、下がるよう両国に圧力をかけます。危険は減りますが、他の国があなたの決断に口を出すようになります。",
+"What should your government do?": "政府は何をするべきでしょうか。",
+"Because tension is high, Country B’s navy is already watching you.": "緊張が高いため、B国の海軍はすでにあなたを見張っています。",
+"Because trust is high, Country B answers your messages quickly.": "信頼が高いので、B国はすぐに返事をします。",
+"Because trust is low, Country B does not believe your promises.": "信頼が低いため、B国はあなたの約束を信じません。",
+"Because your response has looked weak, Country B is becoming bolder.": "あなたの対応が弱く見えたため、B国は大胆になっています。",
+"Money is short. Citizens want you to avoid expensive actions.": "お金が足りません。国民は、お金のかかる行動を避けてほしいと思っています。",
+"Your government was ready to use force. It showed strength, but the risk of conflict is now high.": "あなたの政府は力を使う準備がありました。強さを示しましたが、争いの危険が高くなっています。",
+"Your government invested in talks and cooperation. The region is calm, and partners trust you.": "あなたの政府は話し合いと協力に力を入れました。地域はおだやかで、相手はあなたを信頼しています。",
+"Your government protected its rights clearly. Others know your limits, though some relationships have costs.": "あなたの政府は権利をはっきり守りました。他の国は限界を知っていますが、関係が悪くなった面もあります。",
+"Your government turned problems into opportunities. Your economy is strong, but think about what you traded.": "あなたの政府は問題をチャンスに変えました。経済は強いですが、何と引きかえにしたか考えましょう。",
+"Your government avoided conflict and waited. This kept things quiet, but others may test your limits.": "あなたの政府は争いを避けて待ちました。静かさは保てましたが、他の国が限界を試すかもしれません。",
+"Your government mixed firmness and discussion, trying to protect several interests at once.": "あなたの政府は強い態度と話し合いを組み合わせ、いくつもの利益を守ろうとしました。",
+"Which decision had a consequence you did not expect?": "予想しなかった結果になった決断はどれですか。",
+"When did the situation become more dangerous? Why?": "状況がより危険になったのはいつですか。なぜですか。",
+"If you could change one decision, which one?": "一つ決断を変えられるなら、どれですか。"
+};
+
 /* ===== 3D SCENE (plain WebGL, no libraries) ===== */
 const cv=document.getElementById('scene');
 const gl=cv.getContext('webgl',{antialias:true,alpha:false,preserveDrawingBuffer:false});
@@ -702,6 +1039,11 @@ function gloss(text,max=4){
  return text.replace(re,m=>{const g=GLOSS.find(g=>g[0].toLowerCase()===m.toLowerCase());if(n>=max||used.has(g[1]))return m;used.add(g[1]);n++;return '<ruby>'+m+'<rt>'+g[1]+'</rt></ruby>'});
 }
 
+/* ===== TAP-TO-SHOW JAPANESE (hidden until a student asks) ===== */
+const jaBtn=(en,label)=>JA[en]?'<button type="button" class="jbtn" aria-expanded="false" aria-label="Show Japanese">'+(label||'日本語')+'</button><span class="jtext" lang="ja" hidden>'+JA[en]+'</span>':'';
+addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.jbtn');if(!b)return;
+ const t=b.parentElement.querySelector(':scope > .jtext');if(!t)return;t.hidden=!t.hidden;b.setAttribute('aria-expanded',String(!t.hidden))});
+
 /* ===== SCENE DIRECTION ===== */
 const TAGS={fishing:'B fishing boat',coastguard:'YOUR coast guard',bpatrol:'B patrol ship',navy:'YOUR navy',warship:'B warship',cargo:'B cargo ship',survey:'B survey ship',rig:'Mining platform',jet:'YOUR fighter',bjet:'B fighter',plane:'B aircraft',craft:'B spacecraft',drone:'YOUR drone',ally:'Friendly navy'};
 let actor=null;
@@ -789,12 +1131,12 @@ function begin(inc,i){
  const t=$('title-card');t.innerHTML='<small>'+(i===-1?'EMERGENCY':'INCIDENT '+(i+1)+' / 8')+'</small><b>'+inc.zone+'</b>';t.classList.remove('show');void t.offsetWidth;t.classList.add('show');
  let news='';
  if(i>0){if(S.tension>=55)news='Because tension is high, Country B’s navy is already watching you.';else if(S.trust>=70)news='Because trust is high, Country B answers your messages quickly.';else if(S.trust<=35)news='Because trust is low, Country B does not believe your promises.';else if(S.sov<=40)news='Because your response has looked weak, Country B is becoming bolder.';else if(S.econ<=40)news='Money is short. Citizens want you to avoid expensive actions.'}
- decide(inc,'<p class="story">'+gloss(inc.text,3)+'</p>'+(news?'<p class="news">📰 '+gloss(news,1)+'</p>':''),'What should your government do?');
+ decide(inc,'<div class="jwrap"><p class="story">'+gloss(inc.text,3)+'</p>'+jaBtn(inc.text)+'</div>'+(news?'<div class="jwrap news"><p>📰 '+gloss(news,1)+'</p>'+jaBtn(news)+'</div>':''),'What should your government do?');
 }
 function decide(node,intro,q){
  const inc=S.inc;
- card('<div class="kicker">'+(S.depth?'DECISION '+(S.depth+1)+' · 次の決断':inc.zone)+'</div><h2>'+(S.depth?'What happens next?':inc.title)+'</h2>'+intro+'<p class="q">'+(S.depth?gloss(q):q)+'</p>'+
-  '<div class="options">'+node.c.map((c,j)=>{const hot=/\b(navy|jets|shot)\b/.test(c.fx);return '<button class="opt'+(hot?' hot':'')+'" data-j="'+j+'"><b>'+LETTER[j]+'</b><span>'+gloss(c.t,2)+'</span></button>'}).join('')+'</div>'+
+ card('<div class="kicker">'+(S.depth?'DECISION '+(S.depth+1)+' · 次の決断':inc.zone)+'</div><h2>'+(S.depth?'What happens next?':inc.title)+'</h2>'+(!S.depth&&JA[inc.title]?'<p class="sub" lang="ja">'+JA[inc.title]+'</p>':'')+intro+'<div class="jwrap"><p class="q">'+(S.depth?gloss(q):q)+'</p>'+(S.depth?jaBtn(q):'')+'</div>'+
+  '<div class="options">'+node.c.map((c,j)=>{const hot=/\b(navy|jets|shot)\b/.test(c.fx);return '<div class="choice"><button class="opt'+(hot?' hot':'')+'" data-j="'+j+'"><b>'+LETTER[j]+'</b><span>'+gloss(c.t,2)+'</span></button>'+jaBtn(c.t,'訳')+'</div>'}).join('')+'</div>'+
   '<p class="hint">No wrong answers. Talk with your partner. <i>正解はありません。ペアで話し合おう。</i></p>');
  $('card').querySelectorAll('.opt').forEach(b=>b.onclick=()=>choose(node.c[+b.dataset.j],+b.dataset.j));
 }
@@ -809,8 +1151,8 @@ function choose(c,j){
  const more=!!c.next;
  const crisisNext=!more&&!S.crisisDone&&S.inc!==CRISIS&&S.tension>=70;
  const lastOne=!more&&!crisisNext&&S.i>=INCIDENTS.length-1;
- const label=more?'Next decision ▶':crisisNext?'⚠ EMERGENCY ▶':lastOne?'See your government’s report ▶':'Next incident ▶';
- card('<div class="kicker">CONSEQUENCE · 結果</div><p class="chose"><b>'+LETTER[j]+'</b> '+c.t+'</p><p class="story">'+gloss(c.r,4)+'</p>'+
+ const label=more?'Next decision ▶ <small>次の決断</small>':crisisNext?'⚠ EMERGENCY ▶ <small>緊急事態</small>':lastOne?'See your government’s report ▶ <small>結果を見る</small>':'Next incident ▶ <small>次の事件</small>';
+ card('<div class="kicker">CONSEQUENCE · 結果</div><p class="chose"><b>'+LETTER[j]+'</b> '+c.t+'</p><div class="jwrap"><p class="story">'+gloss(c.r,4)+'</p>'+jaBtn(c.r)+'</div>'+
   '<div class="chips">'+METERS.map((m,k)=>delta[k]?'<span class="'+((m[0]==='tension'?delta[k]<0:delta[k]>0)?'up':'down')+'">'+m[1]+' '+(delta[k]>0?'▲':'▼')+Math.abs(delta[k])+'</span>':'').join('')+'</div>'+
   (first?'<label class="why">Why did we choose this? <i>理由（書かなくてもOK）</i><span>We chose option '+LETTER[j]+' because</span><textarea id="why" rows="2" maxlength="240"></textarea></label>':'')+
   '<button class="go'+(crisisNext?' hot':'')+'" id="go" disabled>'+label+'</button>');
@@ -835,10 +1177,10 @@ function report(){
  else if(S.sov<=40){t='The Patient Observer';jp='忍耐強い観察者';d='Your government avoided conflict and waited. This kept things quiet, but others may test your limits.'}
  else{t='The Balancing Leader';jp='バランス型の指導者';d='Your government mixed firmness and discussion, trying to protect several interests at once.'}
  themeGoal=S.tension>=65?THEMES.crisis:THEMES.title;camGoal.ty=4;camGoal.pitch=.2;camGoal.dist=50;
- $('report-body').innerHTML='<p class="kicker">YOUR GOVERNMENT · あなたの政府</p><h1>'+t+'</h1><p class="jp">'+jp+'</p><p>'+d+'</p>'+
+ $('report-body').innerHTML='<p class="kicker">YOUR GOVERNMENT · あなたの政府</p><h1>'+t+'</h1><p class="jp">'+jp+'</p><div class="jwrap"><p>'+d+'</p>'+jaBtn(d)+'</div>'+
   '<div class="scores">'+METERS.map(m=>'<div class="m-'+m[0]+'"><span>'+m[1]+' '+m[2]+'</span><strong>'+Math.round(S[m[0]])+'</strong></div>').join('')+'</div>'+
   '<h3>Our decisions · 私たちの決断</h3>'+S.log.map(e=>'<div class="entry"><h4>'+(e.num==='!'?'⚠ ':e.num+'. ')+e.title+'</h4><ol>'+e.steps.map(s=>'<li><b>'+s.letter+'</b> '+s.text+'<small>→ '+s.result+'</small></li>').join('')+'</ol>'+(e.why?'<p class="mywhy">We chose option '+e.steps[0].letter+' because '+e.why.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</p>':'')+'</div>').join('')+
-  '<h3>Talk about it · 話し合おう</h3><ul><li>Which decision had a consequence you did not expect?</li><li>When did the situation become more dangerous? Why?</li><li>If you could change one decision, which one? <i>一つ変えられるなら？</i></li></ul>';
+  '<h3>Talk about it · 話し合おう</h3><ul>'+['Which decision had a consequence you did not expect?','When did the situation become more dangerous? Why?','If you could change one decision, which one?'].map(q=>'<li>'+q+' '+jaBtn(q,'訳')+'</li>').join('')+'</ul>';
  $('name-line').textContent='';
  document.body.className='reporting';$('report').scrollTop=0;sfx.deal();
 }
