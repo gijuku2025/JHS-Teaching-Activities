@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10172b">
+<title>MONSOON MAYHEM — Asia Arcade</title>
+<style>
+:root{--bg:#10172b;--panel:#19243e;--panel2:#202e4d;--ink:#f4f7ff;--muted:#aab8d2;--cyan:#4de3e8;--pink:#ff5e9c;--yellow:#ffd45c;--green:#72f0a4;--red:#ff6d70}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#31456d 0,#10172b 52%);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;color:var(--ink);font-weight:800;letter-spacing:.03em}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 4vw;border-bottom:1px solid #405071;background:#0d1427cc;position:sticky;top:0;z-index:5;backdrop-filter:blur(10px)}
+.logo{font-weight:1000;letter-spacing:.09em;font-size:clamp(17px,3vw,25px)}.logo span{color:var(--cyan)}.stats{display:flex;gap:9px;flex-wrap:wrap}.pill{background:#263653;border:1px solid #43577c;border-radius:99px;padding:7px 12px;font-size:13px}.pill b{color:var(--yellow)}
+main{max-width:1180px;margin:auto;padding:22px 18px 50px}.hero{text-align:center;margin:15px 0 22px}.eyebrow{color:var(--cyan);font-size:12px;font-weight:900;letter-spacing:.22em}.hero h1{font-size:clamp(34px,7vw,68px);line-height:.98;margin:8px 0;text-shadow:0 5px 0 #263654}.hero p{color:var(--muted);margin:10px auto;max-width:700px}
+.nav{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:20px 0}.tab{background:#263653;border:1px solid #43577c;padding:11px 15px;border-radius:12px}.tab.active{background:var(--cyan);color:#071629;box-shadow:0 4px 0 #168c9b}
+.screen{display:none}.screen.active{display:block}.layout{display:grid;grid-template-columns:1.25fr .75fr;gap:16px}.panel{background:linear-gradient(145deg,#202e4d,#17223b);border:1px solid #3a4d70;border-radius:18px;padding:17px;box-shadow:0 10px 25px #050a1680}.panel h2{margin:0 0 8px;font-size:21px}.sub{color:var(--muted);font-size:14px}.mapbox{background:#dceaf0;border-radius:14px;padding:8px;overflow:hidden}.mapbox svg{width:100%;height:auto;display:block}.region{cursor:pointer;stroke:#21334e;stroke-width:2;transition:.15s}.region:hover{filter:brightness(1.15);stroke:#fff;stroke-width:4}.region-label{font-size:13px;font-weight:900;fill:#13233d;pointer-events:none}.map-tip{font-size:11px;fill:#263b5b;font-weight:800}.map-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.action{background:var(--pink);color:#1a1020;padding:11px 14px;border-radius:11px;box-shadow:0 4px 0 #9c315e}.action.cyan{background:var(--cyan);box-shadow:0 4px 0 #168c9b;color:#071629}.action.yellow{background:var(--yellow);box-shadow:0 4px 0 #a77c1b;color:#261b00}.action:active,.tab:active{transform:translateY(3px);box-shadow:none}.choicegrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.choice{padding:12px;background:#2a3b5d;border:1px solid #4c628b;border-radius:11px;text-align:left}.choice:hover{border-color:var(--cyan);background:#344a70}.choice.correct{background:#164d42;border-color:var(--green)}.choice.wrong{background:#592a43;border-color:var(--pink)}
+.feedback{min-height:48px;margin-top:12px;padding:10px 12px;border-radius:10px;background:#111b30;color:var(--muted);font-size:14px}.feedback.good{color:var(--green)}.feedback.bad{color:#ff9ebc}
+.seasonrow{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.season{background:#2b3d60;padding:10px 15px;border-radius:10px;border:1px solid #536b94}.season.active{background:var(--yellow);color:#241a00;border-color:var(--yellow)}
+.weather{position:relative;background:linear-gradient(#a9d5ed,#e7f2f6);border-radius:14px;overflow:hidden;min-height:275px;color:#18304a}.weather svg{width:100%;display:block}.rainfield{position:absolute;inset:0;pointer-events:none;overflow:hidden}.drop{position:absolute;top:-20px;width:2px;height:17px;background:#238ac8;border-radius:5px;animation:fall linear infinite;opacity:.8}@keyframes fall{to{transform:translateY(330px)}}.weather-caption{padding:8px 12px;background:#d6eaf3;font-size:13px;font-weight:800}
+.windarrow{stroke:#ed7c35;stroke-width:5;stroke-linecap:round;fill:none;stroke-dasharray:10 7;animation:flow 1.2s linear infinite}@keyframes flow{to{stroke-dashoffset:-34}}
+.chart{display:flex;align-items:end;gap:5px;height:175px;padding:12px 8px 25px;border-bottom:2px solid #a9bad5;background:#101a2d;border-radius:12px 12px 0 0}.barwrap{flex:1;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:5px}.bar{width:75%;min-width:8px;background:linear-gradient(#57e5e9,#2287c8);border-radius:5px 5px 0 0;position:relative;transition:height .5s}.bar.hot{background:linear-gradient(#ffd45c,#ff7a59)}.month{font-size:10px;color:var(--muted)}.rainnum{font-size:9px;color:#dce9ff}
+.missionlist{display:grid;gap:9px}.mission{display:flex;align-items:center;gap:10px;padding:11px;border-radius:11px;background:#111b30;border:1px solid #304365}.mission .star{font-size:20px}.mission.done{border-color:#3d9b78}.mission small{display:block;color:var(--muted)}
+.bigscore{font-size:42px;font-weight:1000;color:var(--yellow)}.progress{height:9px;background:#101a2d;border-radius:99px;overflow:hidden;margin:9px 0}.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--green));width:0;transition:width .3s}
+.question{font-size:20px;font-weight:850;line-height:1.25;margin:15px 0}.smallcaps{color:var(--cyan);font-size:11px;font-weight:900;letter-spacing:.15em}.hidden{display:none!important}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.top{align-items:flex-start}.stats{justify-content:flex-end}.choicegrid{grid-template-columns:1fr 1fr}.panel{padding:14px}}
+@media(max-width:420px){.pill{font-size:11px;padding:6px 8px}.choicegrid{grid-template-columns:1fr}.tab{padding:9px 11px;font-size:13px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="logo">🌏 <span>MONSOON</span> MAYHEM</div><div class="stats"><div class="pill">SCORE <b id="score">0</b></div><div class="pill">STREAK <b id="streak">0</b> 🔥</div><div class="pill">RANK <b id="rank">ROOKIE</b></div></div></header>
+<main>
+<section class="hero"><div class="eyebrow">ASIA ARCADE • CHAPTER 15</div><h1>MONSOON<br><span style="color:var(--cyan)">MAYHEM!</span></h1><p>Save the harvest, master the winds and become the ultimate Asia weather champion.</p></section>
+<nav class="nav">
+<button class="tab active" data-tab="map">🗺️ MAP QUEST</button><button class="tab" data-tab="wind">🌬️ WIND LAB</button><button class="tab" data-tab="rain">🌧️ RAIN RADAR</button><button class="tab" data-tab="quiz">⚡ BOSS RUSH</button>
+</nav>
+
+<section id="map" class="screen active">
+<div class="layout">
+<div class="panel"><div class="smallcaps">MISSION 01 / REGION RECON</div><h2>Explore the five zones of Asia</h2><p class="sub">Tap a glowing region on the map. Then identify the country in that region.</p>
+<div class="mapbox"><svg viewBox="0 0 720 390" role="img" aria-label="Stylized map of Asia with five clickable subregions">
+<defs><pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#60758a"/></pattern></defs>
+<path d="M35 90 L78 50 130 48 170 27 220 40 260 25 310 43 360 27 420 50 470 35 510 70 570 64 625 103 680 125 660 175 620 195 600 230 560 225 535 265 500 275 480 325 435 310 410 275 370 285 350 250 320 265 290 235 250 250 230 220 195 230 170 200 130 205 100 175 65 175Z" fill="#c8d9dc" stroke="#526c7b" stroke-width="3"/>
+<!-- West Asia -->
+<path class="region" data-region="West Asia" d="M35 90 L78 50 130 48 170 27 190 88 165 130 130 155 100 175 65 175 35 145Z" fill="#f7c86a"/>
+<!-- Central Asia -->
+<path class="region" data-region="Central Asia" d="M190 88 L170 27 260 25 310 43 330 100 290 145 230 150 165 130Z" fill="#80c9a5"/>
+<!-- South Asia -->
+<path class="region" data-region="South Asia" d="M230 150 L290 145 320 175 350 250 320 265 290 235 250 250 230 220 195 230 170 200 165 130Z" fill="#f28f9e"/>
+<!-- East Asia -->
+<path class="region" data-region="East Asia" d="M330 100 L310 43 360 27 420 50 470 35 510 70 570 64 625 103 680 125 660 175 620 195 600 230 560 225 535 265 500 275 480 220 430 190 390 155 350 160Z" fill="#8cb7f0"/>
+<!-- Southeast Asia -->
+<path class="region" data-region="Southeast Asia" d="M350 250 L370 285 410 275 435 310 480 325 500 275 535 265 560 225 520 220 480 220 430 190 390 205 365 225Z" fill="#b89ae8"/>
+<path d="M540 290 q20 15 35 0 l15 25 -20 20 -25 -12Z M600 300 q25 5 30 20 l-15 15 -20 -10Z" fill="#b89ae8" stroke="#526c7b" stroke-width="2"/>
+<g class="region-label"><text x="65" y="115">WEST ASIA</text><text x="205" y="85">CENTRAL</text><text x="205" y="101">ASIA</text><text x="235" y="190">SOUTH ASIA</text><text x="445" y="135">EAST ASIA</text><text x="405" y="255">SOUTHEAST</text><text x="420" y="271">ASIA</text></g>
+<text x="20" y="370" class="map-tip">SCHEMATIC GAME MAP • Tap a coloured zone</text></svg></div>
+<div class="feedback" id="mapFeedback">Choose a region to start your mission.</div><div class="choicegrid" id="mapChoices"></div>
+</div>
+<aside class="panel"><div class="smallcaps">YOUR CAMPAIGN</div><h2>Asia Explorer</h2><div class="bigscore" id="mapCount">0/5</div><p class="sub">Regions identified</p><div class="progress"><i id="mapProgress"></i></div><div class="missionlist" id="regionMissions"></div><div class="map-actions"><button class="action yellow" onclick="resetMap()">↻ RESET MAP</button></div></aside>
+</div>
+</section>
+
+<section id="wind" class="screen">
+<div class="layout">
+<div class="panel"><div class="smallcaps">MISSION 02 / WIND CONTROL</div><h2>Command the monsoon</h2><p class="sub">Switch between January and July. Watch the wind direction and see what happens to the weather.</p>
+<div class="seasonrow"><button class="season active" id="janBtn" onclick="setSeason('winter')">❄ JANUARY · WINTER</button><button class="season" id="julBtn" onclick="setSeason('summer')">☀ JULY · SUMMER</button></div>
+<div class="weather" id="windWeather"><svg viewBox="0 0 600 270">
+<circle cx="510" cy="48" r="27" fill="#ffe28b"/><path d="M0 190 Q120 165 220 192 T440 188 T600 185 V270 H0Z" fill="#78b6a4"/>
+<path d="M0 0 H600 V170 Q450 145 300 175 T0 165Z" fill="#b9dced"/>
+<path d="M120 80 Q180 45 240 80 L300 110 260 130 210 112 160 135Z" fill="#e5f1f5" stroke="#8caeba" stroke-width="2"/>
+<path d="M340 75 Q390 30 455 72 L500 105 460 128 400 115Z" fill="#e5f1f5" stroke="#8caeba" stroke-width="2"/>
+<path id="windPath1" class="windarrow" d="M150 150 Q240 120 330 150"/><path id="windPath2" class="windarrow" d="M380 150 Q450 125 520 145"/>
+<text x="28" y="35" fill="#18304a" font-size="17" font-weight="900" id="windSeasonLabel">JANUARY · WINTER</text>
+<text x="35" y="230" fill="#18304a" font-size="13" font-weight="900">LAND</text><text x="500" y="230" fill="#18304a" font-size="13" font-weight="900">SEA</text>
+<text x="245" y="245" fill="#18304a" font-size="12" font-weight="800" id="windCaption">LAND → SEA</text></svg><div class="rainfield" id="windDrops"></div><div class="weather-caption" id="windResult">Winter winds blow from land to sea. Dry season.</div></div>
+<div class="feedback" id="windFeedback">Can you explain what changes after six months?</div>
+</div>
+<aside class="panel"><div class="smallcaps">WIND LAB CHALLENGE</div><h2>Predict the season</h2><div class="question" id="windQuestion">In January, which way do the winds blow?</div><div class="choicegrid" id="windChoices"></div><div class="feedback" id="windQuizFeedback">Choose an answer to earn points.</div><div class="map-actions"><button class="action cyan" onclick="windQuestionNext()">NEXT CHALLENGE →</button></div><hr style="border-color:#354968;margin:18px 0"><p class="sub"><b>Remember:</b> Monsoon winds change direction every six months. Summer brings rain to South and Southeast Asia. Winter brings the dry season.</p></aside>
+</div>
+</section>
+
+<section id="rain" class="screen">
+<div class="layout">
+<div class="panel"><div class="smallcaps">MISSION 03 / RAINFALL RESCUE</div><h2>Where does the rain fall?</h2><p class="sub">Compare the two cities. Change the month to see Kolkata's monsoon season arrive.</p>
+<div class="seasonrow"><button class="season active" onclick="setCity('kolkata')" id="kolBtn">🌿 KOLKATA</button><button class="season" onclick="setCity('riyadh')" id="riyBtn">🏜️ RIYADH</button></div>
+<div class="weather" style="min-height:210px"><svg viewBox="0 0 600 210"><rect width="600" height="210" fill="#c5e5f1"/><circle cx="500" cy="45" r="25" fill="#ffe28b"/><path id="rainCloud" d="M160 92 Q155 55 195 55 Q215 18 250 50 Q290 35 305 75 Q345 78 335 110 H170Z" fill="#f5fbff" stroke="#7599aa" stroke-width="3"/><path id="ground" d="M0 175 Q140 160 270 178 T600 170 V210 H0Z" fill="#73b58d"/><text x="20" y="30" font-size="17" font-weight="900" fill="#17314b" id="cityLabel">KOLKATA · INDIA</text><text x="20" y="195" font-size="12" font-weight="900" fill="#17314b" id="rainStatus">MONSOON SEASON</text></svg><div class="rainfield" id="rainDrops"></div></div>
+<div style="margin-top:15px"><label for="monthSlider" class="sub"><b>MONTH:</b> <span id="monthName">July</span></label><input id="monthSlider" type="range" min="0" max="11" value="6" style="width:100%;accent-color:#4de3e8" oninput="updateRain()"></div>
+<div class="chart" id="rainChart"></div><div class="weather-caption" style="border-radius:0 0 10px 10px" id="rainSummary">July is the wettest month in Kolkata: about 396 mm.</div>
+</div>
+<aside class="panel"><div class="smallcaps">DATA DETECTIVE</div><h2>Rainfall report</h2><div class="bigscore" id="annualRain">1,837 <span style="font-size:16px">mm / year</span></div><p class="sub" id="cityDesc">Kolkata receives heavy summer monsoon rain.</p><div class="question" id="rainQuestion">Which city is drier?</div><div class="choicegrid"><button class="choice" onclick="rainAnswer('Kolkata')">Kolkata</button><button class="choice" onclick="rainAnswer('Riyadh')">Riyadh</button></div><div class="feedback" id="rainFeedback">Use the annual rainfall totals to decide.</div><div class="map-actions"><button class="action yellow" onclick="rainChallenge()">🎯 NEW DATA CHALLENGE</button></div><p class="sub" style="margin-top:18px">Kolkata: 1,837 mm per year<br>Riyadh: 112 mm per year</p></aside>
+</div>
+</section>
+
+<section id="quiz" class="screen">
+<div class="layout">
+<div class="panel"><div class="smallcaps">FINAL MISSION / BOSS RUSH</div><h2>Beat the Monsoon Boss!</h2><p class="sub">10 rapid-fire questions. Get them right to charge your storm shield.</p><div class="progress"><i id="bossProgress"></i></div><div class="sub" id="bossCount">QUESTION 1 / 10</div><div class="question" id="bossQuestion"></div><div class="choicegrid" id="bossChoices"></div><div class="feedback" id="bossFeedback">Ready? Choose carefully!</div><div class="map-actions"><button class="action cyan" id="bossNext" onclick="nextBoss()" disabled>NEXT →</button><button class="action yellow" onclick="startBoss()">↻ RESTART BOSS RUSH</button></div></div>
+<aside class="panel"><div class="smallcaps">HIGH SCORE BOARD</div><h2>Storm status</h2><div class="bigscore" id="bossScore">0</div><p class="sub">Boss points</p><div class="missionlist"><div class="mission"><span class="star">🌍</span><div><b>Geography</b><small>Five subregions and countries</small></div></div><div class="mission"><span class="star">🌬️</span><div><b>Wind mastery</b><small>Summer and winter monsoons</small></div></div><div class="mission"><span class="star">🌧️</span><div><b>Rainfall science</b><small>Kolkata vs Riyadh</small></div></div></div><div class="feedback" id="bossEnd">Finish the 10-question rush to earn your title.</div></aside>
+</div>
+</section>
+<footer style="text-align:center;color:#8495b3;font-size:12px;margin-top:30px">MONSOON MAYHEM · JUNIOR HIGH GEOGRAPHY · CHAPTER 15</footer>
+</main>
+<script>
+let score=0,streak=0,found=new Set(),selectedRegion=null,season='winter',windQ=0,city='kolkata',bossIndex=0,bossPoints=0,bossAnswered=false;
+const countries={'West Asia':'Saudi Arabia','Central Asia':'Kazakhstan','South Asia':'India','East Asia':'China','Southeast Asia':'Thailand'};
+const regionNames=Object.keys(countries);
+function award(n=10){score+=n;streak++;document.getElementById('score').textContent=score;document.getElementById('streak').textContent=streak;document.getElementById('rank').textContent=score>=180?'MONSOON MASTER':score>=100?'STORM RIDER':score>=40?'WIND RUNNER':'ROOKIE'}
+function miss(){streak=0;document.getElementById('streak').textContent=0}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))}));
+document.querySelectorAll('.region').forEach(el=>el.addEventListener('click',()=>selectRegion(el.dataset.region)));
+function selectRegion(r){selectedRegion=r;document.querySelectorAll('.region').forEach(x=>x.style.stroke=x.dataset.region===r?'#fff':'#21334e');document.getElementById('mapFeedback').textContent=`${r}: which country belongs in this subregion?`;let opts=[countries[r],...regionNames.filter(x=>x!==r).map(x=>countries[x]).sort(()=>Math.random()-.5).slice(0,3)].sort(()=>Math.random()-.5);document.getElementById('mapChoices').innerHTML=opts.map(c=>`<button class="choice" onclick="mapAnswer('${c}',this)">${c}</button>`).join('')}
+function mapAnswer(c,b){if(!selectedRegion)return;let right=countries[selectedRegion]===c;document.querySelectorAll('#mapChoices .choice').forEach(x=>x.disabled=true);if(right){b.classList.add('correct');if(!found.has(selectedRegion)){found.add(selectedRegion);award(15)}document.getElementById('mapFeedback').textContent=`Correct! ${c} is in ${selectedRegion}. +15 points`;document.getElementById('mapFeedback').className='feedback good'}else{b.classList.add('wrong');miss();document.getElementById('mapFeedback').textContent=`Not quite. ${countries[selectedRegion]} belongs to ${selectedRegion}. Try another region.`;document.getElementById('mapFeedback').className='feedback bad'}renderMissions()}
+function renderMissions(){document.getElementById('mapCount').textContent=found.size+'/5';document.getElementById('mapProgress').style.width=(found.size*20)+'%';document.getElementById('regionMissions').innerHTML=regionNames.map(r=>`<div class="mission ${found.has(r)?'done':''}"><span class="star">${found.has(r)?'⭐':'🔒'}</span><div><b>${r}</b><small>${found.has(r)?countries[r]+' identified':'Find its country on the map'}</small></div></div>`).join('')}
+function resetMap(){found.clear();renderMissions();document.getElementById('mapFeedback').textContent='Map reset. Find all five regions!';document.getElementById('mapChoices').innerHTML=''}
+renderMissions();
+function setSeason(s){season=s;let summer=s==='summer';document.getElementById('janBtn').classList.toggle('active',!summer);document.getElementById('julBtn').classList.toggle('active',summer);document.getElementById('windSeasonLabel').textContent=summer?'JULY · SUMMER':'JANUARY · WINTER';document.getElementById('windCaption').textContent=summer?'SEA → LAND':'LAND → SEA';document.getElementById('windResult').textContent=summer?'Summer winds blow from sea to land and bring the rainy season.':'Winter winds blow from land to sea and bring the dry season.';document.getElementById('windPath1').setAttribute('d',summer?'M500 150 Q390 115 280 150':'M150 150 Q260 115 380 150');document.getElementById('windPath2').setAttribute('d',summer?'M520 125 Q440 100 360 125':'M370 125 Q450 100 530 125');document.getElementById('windDrops').innerHTML=summer?rainDrops(25):'';document.getElementById('windFeedback').textContent=summer?'Rain clouds move in from the sea. The rainy season arrives!':'The air is dry. The winter monsoon brings the dry season.'}
+function rainDrops(n){let out='';for(let i=0;i<n;i++)out+=`<i class="drop" style="left:${Math.random()*100}%;animation-delay:${Math.random()*-2}s;animation-duration:${.6+Math.random()*.7}s"></i>`;return out}
+const wqs=[['In January, which way do the winds blow?',['Land → sea','Sea → land'],'Land → sea','Winter winds blow from the land to the sea.'],['In July, which way do the winds blow?',['Land → sea','Sea → land'],'Sea → land','Summer winds blow from the sea to the land.'],['What does the summer monsoon bring?',['Rainy season','Dry season'],'Rainy season','Summer monsoon winds bring the rainy season.'],['How often do monsoon winds change direction?',['Every month','Every six months','Every year'],'Every six months','They change direction every six months.'],['Which two subregions have monsoons?',['West and Central Asia','South and Southeast Asia','East and West Asia'],'South and Southeast Asia','Monsoons blow in South and Southeast Asia.']];
+function windQuestionNext(){windQ=(windQ+1)%wqs.length;renderWindQ()}
+function renderWindQ(){let q=wqs[windQ];document.getElementById('windQuestion').textContent=q[0];document.getElementById('windChoices').innerHTML=q[1].map(a=>`<button class="choice" onclick="windAnswer('${a}',this)">${a}</button>`).join('');document.getElementById('windQuizFeedback').textContent='Choose an answer to earn points.'}
+function windAnswer(a,b){let q=wqs[windQ],ok=a===q[2];document.querySelectorAll('#windChoices button').forEach(x=>x.disabled=true);if(ok){b.classList.add('correct');award(10);document.getElementById('windQuizFeedback').textContent='Correct! '+q[3]+' +10';document.getElementById('windQuizFeedback').className='feedback good'}else{b.classList.add('wrong');miss();document.getElementById('windQuizFeedback').textContent='Not quite. '+q[3];document.getElementById('windQuizFeedback').className='feedback bad'}}
+renderWindQ();setSeason('winter');
+const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const kol=[10,20,35,60,130,300,396,345,315,180,35,11],riy=[10,5,20,25,10,0,0,0,0,0,10,22];
+function setCity(c){city=c;document.getElementById('kolBtn').classList.toggle('active',c==='kolkata');document.getElementById('riyBtn').classList.toggle('active',c==='riyadh');document.getElementById('monthSlider').value=c==='kolkata'?6:2;updateRain()}
+function updateRain(){let i=+document.getElementById('monthSlider').value,vals=city==='kolkata'?kol:riy,wet=vals[i];document.getElementById('monthName').textContent=['January','February','March','April','May','June','July','August','September','October','November','December'][i];document.getElementById('cityLabel').textContent=city==='kolkata'?'KOLKATA · INDIA':'RIYADH · SAUDI ARABIA';document.getElementById('annualRain').innerHTML=(city==='kolkata'?'1,837':'112')+' <span style="font-size:16px">mm / year</span>';document.getElementById('cityDesc').textContent=city==='kolkata'?'A monsoon climate: heavy summer rain.':'A desert climate: very little rain.';document.getElementById('rainStatus').textContent=city==='kolkata'?(i>=5&&i<=9?'MONSOON RAIN':'OUTSIDE PEAK MONSOON'):'ARID DESERT';document.getElementById('rainDrops').innerHTML=wet>40?rainDrops(Math.min(35,Math.round(wet/12))):'';document.getElementById('rainCloud').setAttribute('opacity',wet>40?'1':'.65');document.getElementById('rainSummary').textContent=city==='kolkata'?(i===6?'July is the wettest month in Kolkata: about 396 mm.':`${months[i]}: about ${wet} mm of rain in Kolkata.`):`${months[i]}: very little rain in Riyadh. Annual total: 112 mm.`;document.getElementById('rainChart').innerHTML=vals.map((v,j)=>`<div class="barwrap"><span class="rainnum">${v||''}</span><div class="bar ${j===i?'hot':''}" style="height:${Math.max(2,v/400*100)}%"></div><span class="month">${months[j]}</span></div>`).join('')}
+function rainAnswer(a){let ok=a==='Riyadh';let f=document.getElementById('rainFeedback');if(ok){award(10);f.textContent='Correct! Riyadh receives 112 mm per year; Kolkata receives 1,837 mm. +10';f.className='feedback good'}else{miss();f.textContent='Compare the yearly totals: Kolkata 1,837 mm; Riyadh 112 mm.';f.className='feedback bad'}}
+function rainChallenge(){let qs=[['Which month has the most rain in Kolkata?','July','July has about 396 mm.'],['About how much rain falls in Kolkata in July?','About 396 mm','The July total is about 396 mm (about 400 mm).'],['Which city is drier?','Riyadh','Riyadh receives only 112 mm per year.'],['Do seasonal winds reach the arid inland areas of Saudi Arabia?','No','The seasonal winds do not reach the arid inland areas.']];let q=qs[Math.floor(Math.random()*qs.length)];document.getElementById('rainQuestion').textContent=q[0];document.querySelector('#rain .choicegrid').innerHTML= (q[0].includes('city')?['Kolkata','Riyadh']:q[0].includes('month')?['July','January']:q[0].includes('much')?['About 112 mm','About 396 mm']:['Yes','No']).map(a=>`<button class="choice" onclick="rainCustomAnswer('${a.replace(/'/g,"\\'")}','${q[1]}','${q[2]}',this)">${a}</button>`).join('');document.getElementById('rainFeedback').textContent='New challenge! Choose your answer.'}
+function rainCustomAnswer(a,correct,ex,b){let ok=a===correct;if(ok){award(10);b.classList.add('correct')}else{miss();b.classList.add('wrong')}document.getElementById('rainFeedback').textContent=(ok?'Correct! ':'Not quite. ')+ex;document.getElementById('rainFeedback').className='feedback '+(ok?'good':'bad')}
+setCity('kolkata');
+const bossQs=[
+['How many subregions are there in Asia?',['3','4','5','6'],'5','Asia has five subregions.'],
+['Which country is in West Asia?',['India','Saudi Arabia','Thailand','China'],'Saudi Arabia','Saudi Arabia is in West Asia.'],
+['Which country is in Central Asia?',['Kazakhstan','China','India','Thailand'],'Kazakhstan','Kazakhstan is in Central Asia.'],
+['What are seasonal winds called?',['Trade winds','Monsoons','Typhoons','Sea breezes'],'Monsoons','These seasonal winds are called monsoons.'],
+['In summer, winds blow…',['land to sea','sea to land'],'sea to land','Summer winds blow from sea to land.'],
+['What season does the summer monsoon bring?',['Dry season','Rainy season'],'Rainy season','The summer monsoon brings the rainy season.'],
+['Winter monsoon winds bring…',['rainy season','dry season'],'dry season','Winter winds bring the dry season.'],
+['How often do monsoon winds change direction?',['Every day','Every month','Every six months','Every year'],'Every six months','They change direction every six months.'],
+['Which city gets about 1,837 mm of rain each year?',['Riyadh','Kolkata'],'Kolkata','Kolkata receives about 1,837 mm each year.'],
+['Why does Saudi Arabia’s arid inland get little rain?',['Monsoon winds do not reach it','It is next to the sea'],'Monsoon winds do not reach it','Seasonal winds do not reach the arid inland areas.']
+];
+function startBoss(){bossIndex=0;bossPoints=0;document.getElementById('bossEnd').textContent='Finish the 10-question rush to earn your title.';renderBoss()}
+function renderBoss(){let q=bossQs[bossIndex];bossAnswered=false;document.getElementById('bossCount').textContent=`QUESTION ${bossIndex+1} / 10`;document.getElementById('bossProgress').style.width=(bossIndex*10)+'%';document.getElementById('bossQuestion').textContent=q[0];document.getElementById('bossChoices').innerHTML=q[1].map(a=>`<button class="choice" onclick="bossAnswer('${a.replace(/'/g,"\\'")}',this)">${a}</button>`).join('');document.getElementById('bossFeedback').textContent='Choose carefully!';document.getElementById('bossFeedback').className='feedback';document.getElementById('bossNext').disabled=true;document.getElementById('bossNext').textContent=bossIndex===9?'SEE RESULTS →':'NEXT →';document.getElementById('bossScore').textContent=bossPoints}
+function bossAnswer(a,b){if(bossAnswered)return;bossAnswered=true;let q=bossQs[bossIndex],ok=a===q[2];document.querySelectorAll('#bossChoices button').forEach(x=>x.disabled=true);if(ok){b.classList.add('correct');bossPoints+=10;award(10)}else{b.classList.add('wrong');miss()}document.getElementById('bossFeedback').textContent=(ok?'Correct! ':'Not quite. ')+q[3];document.getElementById('bossFeedback').className='feedback '+(ok?'good':'bad');document.getElementById('bossScore').textContent=bossPoints;document.getElementById('bossNext').disabled=false}
+function nextBoss(){if(!bossAnswered)return;if(bossIndex<9){bossIndex++;renderBoss()}else{document.getElementById('bossProgress').style.width='100%';document.getElementById('bossQuestion').textContent='🏆 BOSS DEFEATED!';document.getElementById('bossChoices').innerHTML='';document.getElementById('bossFeedback').textContent=`You scored ${bossPoints}/100. ${bossPoints>=80?'Amazing! You are a MONSOON MASTER!':bossPoints>=50?'Great work, Storm Rider!':'Keep training, geography hero!'}`;document.getElementById('bossEnd').textContent=`Final score: ${bossPoints}/100`;document.getElementById('bossNext').disabled=true;document.getElementById('bossNext').textContent='COMPLETE';}}
+startBoss();
+</script>
+</body>
+</html>
