@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SOLID LAB · 立体ラボ</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+JP:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0221;--cy:#27f3ff;--mg:#ff2bd6;--yl:#ffe14d;--gr:#3dff8b;--rd:#ff4d5e;color-scheme:dark}
+*{box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:#fff;font:11px/1.7 'Press Start 2P',monospace;overflow:hidden;user-select:none}
+body{background:radial-gradient(ellipse at 50% 130%,#4a0f73,transparent 65%),linear-gradient(transparent 60%,rgba(255,43,214,.12)),var(--bg)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.22) 2px 3px)}
+.jp{font-family:'Noto Sans JP',sans-serif;font-weight:700;font-size:.85em;opacity:.85}
+.scr{position:absolute;inset:0;display:none;flex-direction:column;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom))}
+.scr.on{display:flex}
+.ctr{align-items:center;justify-content:center;text-align:center}
+h1{margin:0;font-size:clamp(34px,11vw,64px);line-height:1.05;color:var(--yl);text-shadow:3px 3px 0 var(--mg),0 0 24px var(--mg);animation:fl 3s infinite}
+@keyframes fl{0%,92%,100%{opacity:1}94%{opacity:.6}96%{opacity:1}98%{opacity:.7}}
+.btn{font:inherit;font-size:11px;color:var(--cy);background:#120533;border:3px solid var(--cy);padding:12px 14px;cursor:pointer;box-shadow:0 0 12px var(--cy),inset 0 0 10px rgba(39,243,255,.25);line-height:1.5}
+.btn:active{transform:translateY(2px)}.btn.mg{color:var(--mg);border-color:var(--mg);box-shadow:0 0 12px var(--mg),inset 0 0 10px rgba(255,43,214,.25)}
+.btn.yl{color:var(--yl);border-color:var(--yl);box-shadow:0 0 12px var(--yl),inset 0 0 10px rgba(255,225,77,.25)}
+.btn.sm{padding:8px 10px;font-size:9px}.btn.on{background:var(--cy);color:#0b0221}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.big{width:min(88vw,340px);text-align:left;display:block;margin:5px auto}.big small{display:block;font-size:8px;opacity:.8}
+#hud{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--yl)}
+#hud b{color:#fff}#lv{color:var(--rd)}#cb{color:var(--gr)}
+[data-m=lab] .hx{display:none}
+#bar{height:10px;border:2px solid var(--cy);flex:none}#barf{display:block;height:100%;background:linear-gradient(90deg,var(--mg),var(--cy));width:0}
+[data-m=lab] #bar{visibility:hidden}
+#stage{flex:1;min-height:0;position:relative}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#msg{position:absolute;left:0;right:0;top:12%;text-align:center;font-size:clamp(16px,5vw,28px);opacity:0;pointer-events:none;text-shadow:3px 3px 0 #000}
+#msg.pop{animation:pop .35s}@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+#panel{display:flex;flex-direction:column;gap:8px}
+#info{border:2px solid var(--mg);padding:8px 10px;font-size:9px;line-height:1.9;background:rgba(18,5,51,.8)}
+.ok{color:var(--gr)}.no{color:var(--rd)}
+.row{display:flex;gap:6px;flex-wrap:wrap}.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px}.chip{flex:none;padding:8px;font-size:8px}
+#q{font-size:clamp(11px,3.4vw,15px);color:var(--yl);text-align:center}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ans{text-align:center;min-height:52px}
+.ans.good{background:var(--gr);color:#0b0221;border-color:var(--gr)}.ans.bad{background:var(--rd);color:#fff;border-color:var(--rd)}
+#fb{font-size:9px;min-height:44px;line-height:1.8}
+@media(prefers-reduced-motion:reduce){h1,#msg.pop{animation:none}}
+</style></head><body>
+
+<section id="menu" class="scr ctr on">
+ <h1>SOLID<br>LAB</h1><div class="jp">立体ラボ</div>
+ <canvas id="c0" style="width:min(70vw,280px);height:min(30vh,220px);flex:none"></canvas>
+ <div>
+  <button class="btn big" data-a="lab">▶ LAB <span class="jp">実験室</span><small>Spin it. Tap faces. Count.</small></button>
+  <button class="btn big mg" data-a="hunt">▶ FACE HUNT <span class="jp">面さがし</span><small>Find every face before time's up</small></button>
+  <button class="btn big yl" data-a="blitz">▶ BLITZ <span class="jp">早押し</span><small>Quiz rush. 3 lives.</small></button>
+ </div>
+ <div id="hi" style="font-size:8px;color:var(--cy)"></div>
+ <button class="btn sm" id="snd">SOUND: ON</button>
+</section>
+
+<section id="game" class="scr">
+ <div id="hud"><span class="hx">SCORE <b id="sc">0</b></span><span id="lv" class="hx"></span><span id="cb" class="hx"></span><span id="rd" class="hx"></span><button class="btn sm" data-a="menu" aria-label="Back to menu">✕</button></div>
+ <div id="bar"><i id="barf"></i></div>
+ <div id="stage"><canvas id="c1"></canvas><div id="msg"></div></div>
+ <div id="panel"></div>
+</section>
+
+<section id="over" class="scr ctr"><div id="ov"></div>
+ <button class="btn big" data-a="again">▶ PLAY AGAIN</button><button class="btn big mg" data-a="menu">MENU</button></section>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],P=Math.PI,TAU=2*P;
+const X=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],D=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],S=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],N=a=>{const l=Math.hypot(...a);return a.map(x=>x/l)};
+const pick=a=>a[Math.random()*a.length|0],shuf=a=>a.sort(()=>Math.random()-.5);
+/* ---------- geometry ---------- */
+const ring=(n,r,y,o=0)=>Array.from({length:n},(_,k)=>{const a=TAU*k/n+o;return[r*Math.cos(a),y,r*Math.sin(a)]});
+const idx=n=>[...Array(n).keys()];
+function prism(n,h,r,o=0,c=0){const v=[...ring(n,r,-h/2,o),...ring(n,r,h/2,o)],f=[{i:idx(n),g:0},{i:idx(n).map(k=>k+n),g:1}];
+ for(let k=0;k<n;k++)f.push({i:[k,(k+1)%n,(k+1)%n+n,k+n],g:c?2:2+k,c});return{v,f}}
+function pyr(n,h,r,o=0,c=0){const v=[...ring(n,r,-h/2,o),[0,h/2,0]],f=[{i:idx(n),g:0}];
+ for(let k=0;k<n;k++)f.push({i:[k,(k+1)%n,n],g:c?1:1+k,c});return{v,f}}
+function sphere(){const R=8,B=14,v=[[0,1.1,0]],f=[];for(let a=1;a<R;a++){const t=P*a/R;for(let b=0;b<B;b++){const p=TAU*b/B;v.push([1.1*Math.sin(t)*Math.cos(p),1.1*Math.cos(t),1.1*Math.sin(t)*Math.sin(p)])}}
+ v.push([0,-1.1,0]);const L=v.length-1,id=(a,b)=>1+(a-1)*B+b%B;
+ for(let b=0;b<B;b++){f.push({i:[0,id(1,b),id(1,b+1)],g:0,c:1},{i:[L,id(R-1,b+1),id(R-1,b)],g:0,c:1})}
+ for(let a=1;a<R-1;a++)for(let b=0;b<B;b++)f.push({i:[id(a,b),id(a+1,b),id(a+1,b+1),id(a,b+1)],g:0,c:1});return{v,f}}
+const hull=(v,f)=>({v,f:f.map((i,g)=>({i,g}))});
+const PHI=(1+Math.sqrt(5))/2;
+function ico(){const v=[];for(const a of[-1,1])for(const b of[-PHI,PHI])v.push([0,a,b],[a,b,0],[b,0,a]);const f=[],d=(p,q)=>Math.hypot(...S(v[p],v[q]));
+ for(let i=0;i<12;i++)for(let j=i+1;j<12;j++)for(let k=j+1;k<12;k++)if([[i,j],[j,k],[i,k]].every(e=>Math.abs(d(...e)-2)<.01))f.push([i,j,k]);return{v,f}}
+const tetra=()=>hull([[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]].map(p=>p.map(x=>x*.75)),[[0,1,2],[0,1,3],[0,2,3],[1,2,3]]);
+const octa=()=>{const v=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].map(p=>p.map(x=>x*1.2)),f=[];for(const a of[0,1])for(const b of[2,3])for(const c of[4,5])f.push([a,b,c]);return hull(v,f)};
+const icosa=()=>{const{v,f}=ico();return hull(v.map(p=>p.map(x=>x*.58)),f)};
+const dodeca=()=>{const{v,f}=ico(),c=f.map(t=>N([0,1,2].map(a=>(v[t[0]][a]+v[t[1]][a]+v[t[2]][a])/3)).map(x=>x*1.25));
+ return hull(c,v.map((p,vi)=>{const ids=[];f.forEach((t,k)=>t.includes(vi)&&ids.push(k));const n=N(p),u=N(X(n,Math.abs(n[0])<.9?[1,0,0]:[0,1,0])),w=X(n,u);
+  return ids.sort((a,b)=>Math.atan2(D(c[a],w),D(c[a],u))-Math.atan2(D(c[b],w),D(c[b],u)))}))};
+function prep(s){s.f.forEach(q=>{const p=q.i.map(k=>s.v[k]);let n=N(X(S(p[1],p[0]),S(p[2],p[0])));const c=p.reduce((a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],[0,0,0]);if(D(n,c)<0)n=n.map(x=>-x);q.n=n});return s}
+/* ---------- the solids (order matters for quiz) ---------- */
+const reg=(en,jp,h,mk,fsh,fv,n)=>({en,jp,h,mk,poly:1,reg:1,fsh,fv,fs:`${n} ${fsh}s`,note:`REGULAR 正多面体: same faces, ${fv} meet at each vertex`});
+const SOL=[
+ reg('Tetrahedron','正四面体',320,tetra,'triangle',3,4),reg('Cube','立方体',190,()=>prism(4,1.2,.85,P/4),'square',3,6),
+ reg('Octahedron','正八面体',45,octa,'triangle',4,8),reg('Dodecahedron','正十二面体',280,dodeca,'pentagon',3,12),reg('Icosahedron','正二十面体',160,icosa,'triangle',5,20),
+ {en:'Triangular prism',jp:'三角柱',h:210,poly:1,mk:()=>prism(3,1.5,.95),fs:'2 triangles + 3 rectangles',note:'2 bases 底面 (parallel, same shape) + 3 side faces 側面'},
+ {en:'Square pyramid',jp:'四角錐',h:30,poly:1,mk:()=>pyr(4,1.6,.95,P/4),fs:'1 square + 4 triangles',note:'1 base 底面 + 4 triangle side faces 側面'},
+ {en:'Pentagonal pyramid',jp:'五角錐',h:340,poly:1,mk:()=>pyr(5,1.7,.95),fs:'1 pentagon + 5 triangles',note:'1 base 底面 + 5 triangle side faces 側面'},
+ {en:'Hexagonal prism',jp:'六角柱',h:100,poly:1,mk:()=>prism(6,1.3,.9),fs:'2 hexagons + 6 rectangles',note:'2 bases 底面 + 6 side faces 側面'},
+ {en:'Cylinder',jp:'円柱',h:260,mk:()=>prism(28,1.6,.8,0,1),fs:'2 circles + 1 curved face',note:'2 circle bases + 1 curved side face'},
+ {en:'Cone',jp:'円錐',h:15,mk:()=>pyr(28,1.8,.9,0,1),fs:'1 circle + 1 curved face',note:'1 circle base + 1 curved side face + 1 vertex'},
+ {en:'Sphere',jp:'球',h:175,mk:sphere,fs:'1 curved face',note:'A round ball: only one curved face'}];
+SOL.forEach(s=>{s.m=prep(s.mk());s.ng=new Set(s.m.f.map(q=>q.g)).size;s.V=s.m.v.length;s.E=s.ng+s.V-2});
+const TF=[['A cylinder is a polyhedron.',0,9],['A triangular prism has 5 faces.',1,5],['The side faces of a pyramid are rectangles.',0,6],['All faces of a regular polyhedron are the same regular polygon.',1,1],
+ ['There are six regular polyhedrons.',0,4],['A hexagonal prism has 8 faces.',1,8],['A sphere has only one curved face.',1,11],['A cone has two circle bases.',0,10],
+ ['A regular pentagonal pyramid has 6 faces.',1,7],['An octahedron has 8 faces.',1,2],['A cube has 4 faces at each vertex.',0,1],['A prism has two parallel bases.',1,5]];
+/* ---------- sound & storage ---------- */
+let AC,mute=0;function beep(f,d=.1,t='square',v=.05){if(mute)return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime;o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(n+d)}catch(e){}}
+const win=()=>{beep(660,.1);setTimeout(()=>beep(880,.1),90);setTimeout(()=>beep(1320,.2),180)},lose=()=>beep(110,.35,'sawtooth');
+const load=()=>{try{return JSON.parse(localStorage.getItem('solidlab'))||{}}catch(e){return{}}},save=h=>{try{localStorage.setItem('solidlab',JSON.stringify(h))}catch(e){}};
+/* ---------- renderer with drag-rotate ---------- */
+const mkV=id=>{const cv=$(id);return{cv,x:cv.getContext('2d'),rx:.5,ry:.6,vx:0,vy:0,polys:[],w:1,h:1,drag:0}};
+const V0=mkV('#c0'),V1=mkV('#c1');
+function fit(v){const r=v.cv.getBoundingClientRect(),d=devicePixelRatio||1;v.w=r.width;v.h=r.height;v.cv.width=r.width*d;v.cv.height=r.height*d;v.x.setTransform(d,0,0,d,0,0)}
+function render(v,s,o={}){const{x,w,h}=v,u=Math.min(w,h)*.32;x.clearRect(0,0,w,h);if(!s)return;
+ const a=Math.cos(v.rx),b=Math.sin(v.rx),c=Math.cos(v.ry),d=Math.sin(v.ry),G=s.m;
+ const R=p=>{const m=p[0]*c+p[2]*d,z=-p[0]*d+p[2]*c;return[m,p[1]*a-z*b,p[1]*b+z*a]};
+ const Q=G.v.map(p=>{const r=R(p),k=1/(1-r[2]*.12);return[w/2+r[0]*u*k,h/2-r[1]*u*k,r[2]]});
+ const path=q=>{x.beginPath();q.i.forEach((k,j)=>x[j?'lineTo':'moveTo'](Q[k][0],Q[k][1]));x.closePath()};
+ v.polys=[];const curved=G.f.some(q=>q.c);
+ if(o.xray&&!curved){x.strokeStyle='rgba(39,243,255,.35)';x.lineWidth=1.5;x.setLineDash([4,4]);for(const q of G.f)if(R(q.n)[2]<=0){path(q);x.stroke()}x.setLineDash([])}
+ for(const q of G.f){const n=R(q.n);if(n[2]<=0)continue;path(q);const l=Math.min(1,Math.max(0,-.4*n[0]+.6*n[1]+.7*n[2]));
+  x.fillStyle=o.tap&&o.tap.has(q.g)?`hsl(135,100%,${26+32*l}%)`:`hsl(${s.h},70%,${12+36*l}%)`;x.fill();
+  x.shadowBlur=q.c?0:10;x.shadowColor='#27f3ff';x.strokeStyle=q.c?'rgba(255,255,255,.14)':'#27f3ff';x.lineWidth=2.5;x.stroke();x.shadowBlur=0;
+  v.polys.push({g:q.g,p:q.i.map(k=>Q[k])})}
+ if(o.verts&&s.poly)G.v.forEach((p,i)=>{const q=Q[i],f=q[2]>-.05;if(!f&&!o.xray)return;x.fillStyle=f?'#ffe14d':'rgba(255,225,77,.4)';x.beginPath();x.arc(q[0],q[1],f?6:3.5,0,TAU);x.fill()});
+ if(o.tap)for(const[g,n]of o.tap){const ps=v.polys.filter(p=>p.g==g);if(!ps.length)continue;let sx=0,sy=0,m=0;ps.forEach(p=>p.p.forEach(t=>{sx+=t[0];sy+=t[1];m++}));sx/=m;sy/=m;
+  x.fillStyle='#0b0221';x.beginPath();x.arc(sx,sy,13,0,TAU);x.fill();x.fillStyle='#3dff8b';x.font='12px "Press Start 2P",monospace';x.textAlign='center';x.textBaseline='middle';x.fillText(n,sx,sy+1)}}
+const spin=(v,auto)=>{if(!v.drag){v.rx+=v.vx;v.ry+=v.vy;v.vx*=.94;v.vy+=(auto-v.vy)*.04}};
+const inP=(p,x,y)=>{let r=0;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>y)!=(p[j][1]>y)&&x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0])r=!r;return r};
+function bind(v,tapFn){const c=v.cv;let lx,ly,mv;c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);v.drag=1;lx=e.clientX;ly=e.clientY;mv=0};
+ c.onpointermove=e=>{if(!v.drag)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;mv+=Math.abs(dx)+Math.abs(dy);v.ry+=dx*.012;v.rx+=dy*.012;v.vy=dx*.012;v.vx=dy*.012};
+ c.onpointerup=e=>{v.drag=0;if(mv<8&&tapFn){const r=c.getBoundingClientRect();tapFn(e.clientX-r.left,e.clientY-r.top)}};c.onpointercancel=()=>v.drag=0}
+/* ---------- game state ---------- */
+let mode,cur,score,lives,combo,round,tmax,tl,run,lock,xray,verts,deck,Q,last,tap=new Map(),mi=0,ms=0;
+const show=id=>{$$('.scr').forEach(e=>e.classList.toggle('on',e.id==id));if(id=='menu')hi();requestAnimationFrame(()=>{fit(V0);fit(V1)})};
+const hi=()=>{const H=load();$('#hi').textContent=`HI  FACE HUNT ${H.hunt||0}  ·  BLITZ ${H.blitz||0}`};
+function say(t,c,ms){const m=$('#msg');m.textContent=t;m.style.color=c;m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop');m.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(()=>m.style.opacity=0,ms)}
+function hud(){$('#sc').textContent=score;$('#lv').textContent='♥'.repeat(Math.max(lives,0));$('#cb').textContent=combo>1?'COMBO x'+combo:'';$('#rd').textContent=mode=='hunt'?round+'/8':'';$('#barf').style.width=(run?Math.max(0,tl)/tmax*100:0)+'%'}
+function setSolid(s){cur=s;V1.rx=.4+Math.random()*.6;V1.ry=Math.random()*6;V1.vx=0;V1.vy=.05;tap=new Map()}
+function upd(){const a=$('#tc'),b=$('#tk');if(a)a.textContent=tap.size;if(b)b.textContent=tap.size}
+function onTap(x,y){if(mode=='blitz'||!cur||(mode=='hunt'&&!run))return;const h=V1.polys.find(p=>inP(p.p,x,y));if(!h)return;
+ if(tap.has(h.g)){tap.delete(h.g);tap=new Map([...tap.keys()].map((g,i)=>[g,i+1]))}else tap.set(h.g,tap.size+1);beep(480+tap.size*70,.07);upd()}
+function start(m){mode=m;score=0;lives=3;combo=0;round=0;run=0;lock=0;last=null;xray=verts=0;$('#game').dataset.m=m;show('game');
+ if(m=='lab'){setSolid(SOL[1]);labPanel()}
+ else if(m=='hunt'){deck=shuf(SOL.slice()).slice(0,8).sort((a,b)=>a.ng-b.ng);$('#panel').innerHTML=`<div style="text-align:center;font-size:9px">TAP EVERY FACE 面 · ROTATE TO FIND HIDDEN ONES</div><div style="text-align:center">TAPPED <b id="tk" style="color:var(--gr)">0</b></div><button class="btn mg" data-a="lock">LOCK IN ✔</button>`;nextHunt()}
+ else{$('#panel').innerHTML=`<div id="q"></div><div class="opts"></div><div id="fb"></div>`;nextQ()}hud()}
+/* LAB */
+function labPanel(){$('#panel').innerHTML=`<div class="chips">${SOL.map((s,i)=>`<button class="btn chip${s==cur?' on':''}" data-s="${i}">${s.en}</button>`).join('')}</div><div id="info"></div>
+ <div class="row"><button class="btn sm" data-a="xray">X-RAY</button><button class="btn sm" data-a="verts">VERTICES 頂点</button><button class="btn sm" data-a="reset">RESET</button></div>`;info()}
+function info(){const s=cur;$('#info').innerHTML=`<b style="color:var(--yl);font-size:11px">${s.en}</b> <span class="jp">${s.jp}</span><br>${s.poly?'<span class="ok">✔ POLYHEDRON 多面体</span>':'<span class="no">✘ NOT a polyhedron: curved face</span>'}<br>FACES 面 <b>${s.ng}</b>${s.poly?` · VERTICES <b>${s.V}</b> · EDGES <b>${s.E}</b>`:''} → ${s.fs}<br>${s.note}<br>YOUR TAPS <b id="tc" style="color:var(--gr)">${tap.size}</b> / ${s.ng}`}
+/* FACE HUNT */
+function nextHunt(){if(round>=8||lives<1)return end();setSolid(deck[round]);round++;tmax=tl=20+cur.ng*2;run=1;lock=0;V1.vy=.004;upd();hud();say('ROUND '+round,'var(--cy)',900)}
+function lockIn(){if(!run)return;if(tap.size==cur.ng){run=0;score+=100+Math.ceil(tl)*3+combo*50;combo++;win();say(cur.ng+' FACES! ✔','var(--gr)',1500);hud();setTimeout(nextHunt,1600)}
+ else{tl=Math.max(.1,tl-5);combo=0;lose();say('FACES HIDDEN! ROTATE ↻','var(--rd)',1100)}}
+function timeUp(){run=0;lives--;combo=0;lose();tap=new Map([...new Set(cur.m.f.map(q=>q.g))].map((g,i)=>[g,i+1]));say(`TIME! ${cur.ng} FACES`,'var(--rd)',1800);hud();setTimeout(nextHunt,2000)}
+/* BLITZ */
+const opts=(c,pool)=>{const o=shuf([c,...shuf(pool.filter(x=>x!=c)).slice(0,3)]);return{o,a:o.indexOf(c)}};
+function genQ(){const t=pick(['name','name','poly','faces','faces','vtx','tf']);let s;do{s=pick(SOL);if(t=='faces')while(!s.poly)s=pick(SOL);if(t=='vtx')s=pick(SOL.slice(0,5))}while(s==last&&t!='tf');
+ if(t=='name')return{s,q:'WHAT SOLID IS THIS?',...opts(s.en,SOL.map(z=>z.en)),ex:`${s.en} ${s.jp}: ${s.note}`};
+ if(t=='poly')return{s,q:'POLYHEDRON? 多面体',o:['YES','NO'],a:s.poly?0:1,ex:`${s.en}: ${s.poly?'only flat faces':'it has a curved face'}`};
+ if(t=='faces')return{s,q:'HOW MANY FACES? 面',...opts(s.ng,[3,4,5,6,7,8,9,12,20]),ex:`${s.ng} faces: ${s.fs}`};
+ if(t=='vtx'){if(Math.random()<.5)return{s,q:'FACES AT EACH VERTEX? 頂点',...opts(s.fv,[3,4,5,6]),ex:`${s.en}: ${s.fv} faces meet at every vertex`};
+  return{s,q:'SHAPE OF THE FACES?',...opts(s.fsh,['triangle','square','pentagon','hexagon']),ex:`${s.en}: every face is a ${s.fsh}`}}
+ const f=pick(TF);return{s:SOL[f[2]],q:'TRUE OR FALSE?\n'+f[0],o:['TRUE','FALSE'],a:f[1]?0:1,ex:f[1]?'TRUE!':'FALSE! Check the solid.'}}
+function nextQ(){if(lives<1)return end();Q=genQ();last=Q.s;setSolid(Q.s);V1.vy=.008;round++;tmax=tl=Math.max(6,12-Math.floor(round/4));run=1;lock=0;
+ $('#q').innerHTML=Q.q.replace('\n','<br>');$('#fb').textContent='';$('.opts').innerHTML=Q.o.map((o,i)=>`<button class="btn ans" data-n="${i}">${o}</button>`).join('');hud()}
+function ans(i){if(!run)return;run=0;const bs=$$('.ans'),ok=i==Q.a;bs[Q.a].classList.add('good');
+ if(ok){score+=100+Math.ceil(tl*10)+combo*20;combo++;win();say(combo>2?'COMBO x'+combo+'!':'NICE!','var(--gr)',700)}else{if(bs[i])bs[i].classList.add('bad');lives--;combo=0;lose();say(i<0?'TIME!':'MISS','var(--rd)',700)}
+ $('#fb').textContent=(ok?'✔ ':'✘ ')+Q.ex;hud();setTimeout(nextQ,ok?1200:2400)}
+/* END */
+function end(){run=0;const H=load(),best=H[mode]||0;if(score>best){H[mode]=score;save(H)}
+ const rk=score>=2500?'POLYHEDRON LEGEND':score>=1200?'SOLID MASTER':score>=500?'SHAPE EXPLORER':'ROOKIE';
+ $('#ov').innerHTML=`<h1 style="font-size:30px">GAME<br>OVER</h1><p>SCORE <b style="color:var(--yl)">${score}</b></p><p style="color:var(--cy)">${score>best?'★ NEW HIGH SCORE ★':'BEST '+best}</p><p style="color:var(--mg)">RANK: ${rk}</p>`;show('over')}
+/* ---------- wiring ---------- */
+document.body.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
+ if(b.id=='snd'){mute=!mute;b.textContent='SOUND: '+(mute?'OFF':'ON');return}
+ if(b.dataset.n!==undefined)return ans(+b.dataset.n);
+ if(b.dataset.s!==undefined){setSolid(SOL[+b.dataset.s]);labPanel();return beep(520,.08)}
+ if(a=='lab'||a=='hunt'||a=='blitz'){beep(660,.1);return start(a)}
+ if(a=='again')return start(mode);if(a=='menu'){run=0;return show('menu')}
+ if(a=='lock')return lockIn();if(a=='reset'){tap=new Map();info();return}
+ if(a=='xray'){xray=!xray;b.classList.toggle('on',xray)}if(a=='verts'){verts=!verts;b.classList.toggle('on',verts)}});
+bind(V0);bind(V1,onTap);addEventListener('resize',()=>{fit(V0);fit(V1)});
+function loop(t){const dt=Math.min(.05,(t-ms)/1000);ms=t;
+ if($('#menu').classList.contains('on')){if(t-(loop.s||0)>3200){loop.s=t;mi=(mi+1)%SOL.length}spin(V0,.012);render(V0,SOL[mi])}
+ else if($('#game').classList.contains('on')&&cur){if(run){tl-=dt;if(tl<=0)mode=='blitz'?ans(-1):timeUp()}spin(V1,mode=='lab'?.006:.002);render(V1,cur,{tap,xray,verts});if(mode!='lab')hud()}
+ requestAnimationFrame(loop)}
+show('menu');requestAnimationFrame(loop);
+</script></body></html>
