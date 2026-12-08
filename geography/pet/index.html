@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vocab Beasts</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#23205c;--sky:#3a6fd8;--mint:#5ff2b8;--coral:#ff6f61;--sun:#ffd23f;--paper:#fffaf0}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Baloo 2",system-ui,sans-serif;color:var(--paper);background:linear-gradient(#23205c,#3a3a8c 60%,#6a4c9c);min-height:100vh;display:flex;justify-content:center}
+#app{width:100%;max-width:480px;padding:14px}
+h1{margin:4px 0;font-size:2rem;text-align:center;letter-spacing:.5px}
+button{font:inherit;font-weight:700;border:0;border-radius:16px;padding:10px 14px;cursor:pointer;background:var(--sun);color:var(--ink);box-shadow:0 4px 0 #c79a00}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #c79a00}
+button:focus-visible,input:focus-visible{outline:3px solid var(--mint)}
+button.alt{background:var(--mint);box-shadow:0 4px 0 #2bb383}
+button.red{background:var(--coral);box-shadow:0 4px 0 #b8433a;color:#fff}
+.stage{position:relative;height:300px;border-radius:28px;overflow:hidden;background:radial-gradient(circle at 50% 120%,#ffb36b,#ff6f61 30%,#4b3a8f 70%);margin:8px 0}
+.ground{position:absolute;bottom:0;width:100%;height:70px;background:#2e2a6e;border-top:4px solid #5ff2b8}
+#pet{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);cursor:pointer;transition:transform .4s}
+#pet.boing{animation:boing .5s}
+@keyframes boing{30%{transform:translateX(-50%) scale(1.15,.85)}60%{transform:translateX(-50%) scale(.9,1.1) translateY(-20px)}}
+.eyes{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.float{animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px)}}
+.bowl{position:absolute;right:16px;bottom:16px;font-size:1.1rem;background:#fff3;padding:2px 10px;border-radius:12px}
+.bars{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center}
+.bar{height:12px;background:#fff3;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--mint)}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.card{background:var(--paper);color:var(--ink);border-radius:24px;padding:18px;text-align:center}
+.big{font-size:2.4rem;font-weight:800;line-height:1.1}
+input{font:inherit;font-size:1.4rem;width:100%;padding:8px;border-radius:12px;border:3px solid var(--ink);text-align:center;margin:10px 0}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pick div{background:#fff2;border-radius:20px;padding:6px;text-align:center;cursor:pointer}
+canvas{width:100%;border-radius:20px;background:#1b1847;touch-action:none}
+.msg{text-align:center;min-height:1.5em}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body><div id="app"></div>
+<script>
+/* ===== VOCAB: add chapters here. unit can be "Geography" or "Civics". ===== */
+const VOCAB=[
+["Geography",1,"continent","大陸"],["Geography",1,"ocean","海洋"],["Geography",1,"equator","赤道"],["Geography",1,"latitude","緯度"],["Geography",1,"longitude","経度"],["Geography",1,"hemisphere","半球"],["Geography",1,"globe","地球儀"],["Geography",1,"map","地図"],["Geography",1,"climate","気候"],["Geography",1,"peninsula","半島"],
+["Geography",2,"island","島"],["Geography",2,"plain","平野"],["Geography",2,"plateau","高原"],["Geography",2,"basin","盆地"],["Geography",2,"river","川"],["Geography",2,"mountain range","山脈"],["Geography",2,"desert","砂漠"],["Geography",2,"volcano","火山"],["Geography",2,"coast","海岸"],["Geography",2,"population","人口"]
+].map(([unit,ch,en,ja],i)=>({id:unit+ch+"-"+i,unit,ch,en,ja}));
+const NEW_PER_DAY=2, GAPS=[0,1,2,4,7,15,30,60];
+
+const KEY="vocabBeast1",DAY=864e5,today=()=>new Date().toDateString();
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+S=S||{pet:null,cards:{},newDay:"",newN:0};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ===== SOUND ===== */
+let AC;const tone=(f,d=.12,t="sine",v=.15,delay=0)=>{AC=AC||new(window.AudioContext||webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+delay;o.type=t;o.frequency.setValueAtTime(f,s);o.frequency.exponentialRampToValueAtTime(f*1.5,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d)};
+const sfx={chirp:()=>{tone(660,.08,"triangle");tone(990,.1,"triangle",.12,.08)},yay:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.15,"square",.08,i*.09)),no:()=>tone(160,.25,"sawtooth",.1),munch:()=>[0,.12,.24].forEach(d=>tone(120,.06,"square",.12,d))};
+const say=w=>{try{const u=new SpeechSynthesisUtterance(w);u.lang="en-US";u.rate=.85;speechSynthesis.speak(u)}catch(e){}};
+
+/* ===== PET ===== */
+const TYPES={
+ember:{name:"Ember",kind:"Fire kaiju",c1:"#ff6f61",c2:"#ffd23f"},
+tidal:{name:"Tidal",kind:"Sea dragon",c1:"#3ab0ff",c2:"#5ff2b8"},
+volt:{name:"Volt",kind:"Thunder qilin",c1:"#9b6bff",c2:"#ffd23f"}};
+const level=p=>Math.floor(Math.sqrt(p.xp/10))+1;
+function petSVG(type,p){
+ const T=TYPES[type],lv=p?level(p):1,c=p?p.correct+p.wrong:0,acc=c?p.correct/c:.5;
+ const hue=p?(p.taps*7+p.plays*13)%40-20:0, happy=p?p.joy:80, sz=p?Math.min(1.5,.75+lv*.07):.8;
+ const mouth=happy>50?"M88 104 Q100 116 112 104":"M90 110 Q100 102 110 110";
+ let x="";
+ if(type==="ember"){x+=`<path d="M60 70 L50 40 L72 62 Z M140 70 L150 40 L128 62 Z" fill="${T.c2}"/><path d="M40 130 Q10 110 20 80 Q35 105 55 115Z" fill="${T.c1}"/>`;if(lv>=3)x+=`<path d="M155 120 Q190 90 180 140Z M45 120 Q10 90 20 140Z" fill="${T.c2}" opacity=".85"/>`}
+ if(type==="tidal"){x+=`<path d="M58 60 Q40 40 50 25 Q65 45 72 55Z M142 60 Q160 40 150 25 Q135 45 128 55Z" fill="${T.c2}"/><path d="M150 150 Q190 150 185 115 Q175 140 150 135Z" fill="${T.c1}"/>`;if(lv>=3)x+=`<path d="M100 40 Q90 20 100 8 Q110 20 100 40Z" fill="${T.c2}"/>`}
+ if(type==="volt"){x+=`<path d="M70 55 L62 30 L74 38 L68 15 L82 50Z M130 55 L138 30 L126 38 L132 15 L118 50Z" fill="${T.c2}"/><circle cx="60" cy="80" r="14" fill="${T.c2}" opacity=".6"/><circle cx="140" cy="80" r="14" fill="${T.c2}" opacity=".6"/>`;if(lv>=3)x+=`<path d="M150 140 L180 120 L168 140 L190 135 L160 160Z" fill="${T.c2}"/>`}
+ let marks="";if(acc>.8&&c>10)for(let i=0;i<3;i++)marks+=`<path d="M${80+i*20} 140 l3 6 6 1-5 4 2 6-6-3-6 3 2-6-5-4 6-1Z" fill="${T.c2}"/>`;
+ if(p&&p.plays>5)marks+=`<circle cx="72" cy="100" r="7" fill="#ff8fb1" opacity=".7"/><circle cx="128" cy="100" r="7" fill="#ff8fb1" opacity=".7"/>`;
+ const aura=lv>=6?`<ellipse cx="100" cy="110" rx="95" ry="80" fill="${T.c2}" opacity=".18"/>`:"";
+ const crown=p&&p.streak>=7?`<path d="M85 42 L90 30 L100 40 L110 30 L115 42Z" fill="#ffd23f" stroke="#c79a00"/>`:"";
+ return `<svg width="${200*sz}" height="${190*sz}" viewBox="0 0 200 190" style="filter:hue-rotate(${hue}deg)"><g class="float">${aura}
+ <ellipse cx="100" cy="182" rx="55" ry="7" fill="#0004"/>${x}
+ <ellipse cx="100" cy="135" rx="55" ry="45" fill="${T.c1}"/><ellipse cx="100" cy="145" rx="32" ry="28" fill="#fff6"/>
+ <circle cx="100" cy="82" r="45" fill="${T.c1}"/>${crown}
+ <g class="eyes"><ellipse cx="82" cy="80" rx="10" ry="12" fill="#fff"/><ellipse cx="118" cy="80" rx="10" ry="12" fill="#fff"/><circle cx="84" cy="82" r="6" fill="#23205c"/><circle cx="120" cy="82" r="6" fill="#23205c"/><circle cx="86" cy="79" r="2" fill="#fff"/><circle cx="122" cy="79" r="2" fill="#fff"/></g>
+ <path d="${mouth}" stroke="#23205c" stroke-width="4" fill="none" stroke-linecap="round"/>${marks}
+ <ellipse cx="72" cy="172" rx="14" ry="8" fill="${T.c1}"/><ellipse cx="128" cy="172" rx="14" ry="8" fill="${T.c1}"/></g></svg>`}
+
+/* time passing: hunger and joy drop, energy returns */
+function tick(){const p=S.pet;if(!p)return;const h=(Date.now()-p.last)/36e5;p.hunger=Math.max(0,p.hunger-h*4);p.joy=Math.max(0,p.joy-h*3);p.energy=Math.min(100,p.energy+h*10);p.last=Date.now();save()}
+
+const $=s=>document.querySelector(s),app=$("#app");
+const dueCards=()=>Object.entries(S.cards).filter(([,c])=>c.due<=Date.now()).map(([id])=>VOCAB.find(v=>v.id==id)).filter(Boolean);
+const newCards=()=>{if(S.newDay!==today()){S.newDay=today();S.newN=0}return VOCAB.filter(v=>!S.cards[v.id]).slice(0,NEW_PER_DAY-S.newN)};
+
+/* ===== SCREENS ===== */
+function choose(){app.innerHTML=`<h1>Choose your beast</h1><p class="msg">Study words to feed it. Play with it to keep it happy.</p><div class="pick">${Object.keys(TYPES).map(k=>`<div data-k="${k}">${petSVG(k)}<b>${TYPES[k].name}</b><br><small>${TYPES[k].kind}</small></div>`).join("")}</div>`;
+ app.querySelectorAll(".pick div").forEach(d=>d.onclick=()=>{sfx.yay();const n=prompt("Name your beast:",TYPES[d.dataset.k].name)||TYPES[d.dataset.k].name;S.pet={type:d.dataset.k,name:n.slice(0,14),xp:0,hunger:60,joy:70,energy:100,food:2,taps:0,plays:0,correct:0,wrong:0,streak:0,lastDay:"",last:Date.now()};save();home()})}
+
+function home(msg=""){tick();const p=S.pet,lv=level(p),d=dueCards().length,n=newCards().length;
+ const bar=(l,v)=>`<span>${l}</span><div class="bar"><i style="width:${v}%"></i></div>`;
+ app.innerHTML=`<h1>${p.name} <small>Lv ${lv}</small></h1>
+ <div class="stage"><div class="ground"></div><div id="pet">${petSVG(p.type,p)}</div><div class="bowl">🍖 × ${p.food}</div></div>
+ <div class="msg">${msg||(p.hunger<30?p.name+" is hungry!":p.joy<30?p.name+" wants to play!":"Tap "+p.name+" to say hi.")}</div>
+ <div class="bars">${bar("Full",p.hunger)}${bar("Happy",p.joy)}${bar("Energy",p.energy)}${bar("Growth",(p.xp-(lv-1)**2*10)/((lv**2-(lv-1)**2)*10)*100)}</div>
+ <div class="row"><button id="study">Study (${n} new · ${d} review)</button><button class="alt" id="feed">Feed</button><button class="red" id="play">Play</button></div>
+ <p class="msg"><small>Streak: ${p.streak} days 🔥</small></p>`;
+ const pe=$("#pet");pe.onclick=()=>{pe.classList.remove("boing");void pe.offsetWidth;pe.classList.add("boing");sfx.chirp();p.taps++;p.joy=Math.min(100,p.joy+1);save()};
+ $("#feed").onclick=()=>{if(!p.food)return home("The bowl is empty. Study to earn food!");if(p.hunger>95)return home(p.name+" is full.");p.food--;p.hunger=Math.min(100,p.hunger+15);p.xp+=1;sfx.munch();save();home("Yum! 😋")};
+ $("#play").onclick=()=>p.energy<20?home(p.name+" is too tired. Come back later."):game();
+ $("#study").onclick=()=>n+d?study():home("All done for today! Come back tomorrow.")}
+
+function grade(v,ok){const c=S.cards[v.id]||{box:0},p=S.pet;c.box=ok?Math.min(GAPS.length-1,c.box+1):1;c.due=Date.now()+GAPS[c.box]*DAY-36e5;S.cards[v.id]=c;
+ if(ok){p.correct++;p.food++;p.xp+=3}else p.wrong++;
+ if(p.lastDay!==today()){p.streak=p.lastDay===new Date(Date.now()-DAY).toDateString()?p.streak+1:1;p.lastDay=today()}save()}
+
+function study(){const queue=[];newCards().forEach(v=>queue.push({v,mode:"learn"},{v,mode:"copy"}));
+ const learned=queue.filter(q=>q.mode=="learn").map(q=>q.v);dueCards().forEach(v=>queue.push({v,mode:"recall"}));learned.forEach(v=>queue.push({v,mode:"recall",fresh:1}));
+ let got=0;const next=()=>{const q=queue.shift();if(!q)return home(`Session done! +${got} food 🍖`);
+  const {v,mode}=q;
+  if(mode=="learn"){app.innerHTML=`<h1>New word</h1><div class="card"><div>${v.unit} · Ch ${v.ch}</div><div class="big">${v.en}</div><div style="font-size:1.6rem">${v.ja}</div><div class="row"><button id="hear">🔊 Listen</button><button class="alt" id="ok">Got it</button></div></div>`;say(v.en);$("#hear").onclick=()=>say(v.en);$("#ok").onclick=next;return}
+  app.innerHTML=`<h1>${mode=="copy"?"Type it":"What's the English?"}</h1><div class="card"><div style="font-size:2rem">${v.ja}</div>${mode=="copy"?`<div class="big" style="opacity:.4">${v.en}</div>`:""}<input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false"><div id="fb" class="msg"></div><button id="go">Check</button></div>`;
+  const inp=$("#ans");inp.focus();
+  const check=()=>{const ok=inp.value.trim().toLowerCase()===v.en.toLowerCase();
+   if(mode=="copy"){if(ok){sfx.chirp();S.newN++;grade(v,true);got++;next()}else{sfx.no();$("#fb").textContent="Copy the word exactly."}return}
+   if(ok){sfx.yay();if(!q.fresh||true){grade(v,true);got++}$("#fb").innerHTML="✅ Correct! +1 🍖";setTimeout(next,700)}
+   else{sfx.no();grade(v,false);queue.push({v,mode:"copy"},{v,mode:"recall"});$("#fb").innerHTML=`❌ It's <b>${v.en}</b>`;say(v.en);$("#go").textContent="Next";$("#go").onclick=next;inp.onkeydown=e=>e.key=="Enter"&&next()}};
+  $("#go").onclick=check;inp.onkeydown=e=>e.key=="Enter"&&check()};next()}
+
+/* ===== MINI-GAME: catch treats, dodge storm clouds ===== */
+function game(){const p=S.pet;app.innerHTML=`<h1>Catch the stars!</h1><canvas id="cv" width="400" height="460"></canvas><p class="msg" id="sc">Drag to move ${p.name}</p>`;
+ const cv=$("#cv"),g=cv.getContext("2d"),img=new Image();img.src="data:image/svg+xml,"+encodeURIComponent(petSVG(p.type,{...p,xp:0}).replace(/class="(float|eyes)"/g,""));
+ let px=200,score=0,items=[],t=0,end=Date.now()+25e3;
+ const mv=e=>{const r=cv.getBoundingClientRect();px=((e.touches?e.touches[0].clientX:e.clientX)-r.left)/r.width*400};cv.onpointermove=mv;cv.ontouchmove=mv;
+ (function loop(){t++;if(t%28==0)items.push({x:20+Math.random()*360,y:-20,s:2+Math.random()*2+score/15,bad:Math.random()<.25});
+  g.fillStyle="#1b1847";g.fillRect(0,0,400,460);g.font="30px serif";
+  items.forEach(o=>{o.y+=o.s;g.fillText(o.bad?"⛈️":"⭐",o.x-15,o.y);if(o.y>380&&o.y<430&&Math.abs(o.x-px)<45){o.hit=1;o.bad?(score=Math.max(0,score-2),sfx.no()):(score++,sfx.chirp())}});
+  items=items.filter(o=>!o.hit&&o.y<480);g.drawImage(img,px-50,370,100,95);
+  const left=Math.ceil((end-Date.now())/1e3);g.fillStyle="#fff";g.font="bold 22px 'Baloo 2'";g.fillText(`⭐ ${score}   ⏱ ${left}`,12,28);
+  if(left>0&&document.body.contains(cv))requestAnimationFrame(loop);
+  else if(document.body.contains(cv)){p.joy=Math.min(100,p.joy+10+score*2);p.energy=Math.max(0,p.energy-20);p.plays++;p.xp+=Math.floor(score/3);save();sfx.yay();home(`You caught ${score} stars! ${p.name} loved it 💖`)}})()}
+
+S.pet?home():choose();setInterval(()=>{if(S.pet&&$("#pet"))home()},6e4);
+</script></body></html>
