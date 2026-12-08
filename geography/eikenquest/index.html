@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Eiken Quest: Unicorns vs Dragons</title>
+<style>
+:root{--ink:#fff7e6;--gold:#ffd35c;--pink:#ff7ad9;--mint:#7dffb0;--red:#ff6b6b;--panel:#241553}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{height:100%;margin:0;overflow:hidden;color:var(--ink);touch-action:manipulation;overscroll-behavior:none;
+ font-family:ui-rounded,"Hiragino Maru Gothic ProN",system-ui,sans-serif;
+ background:radial-gradient(ellipse at 50% 120%,#6b2f9a,#1c1048 55%,#080a24)}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body::before{content:"";position:fixed;inset:0;opacity:.8;animation:tw 3s ease-in-out infinite alternate;
+ background:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(2px 2px at 90px 140px,#ffe9a8,transparent),radial-gradient(1.5px 1.5px at 160px 70px,#fff,transparent),radial-gradient(2px 2px at 130px 20px,#ffc4f2,transparent);background-size:200px 200px}
+@keyframes tw{to{opacity:.35}}
+[hidden]{display:none!important}
+button,select,input{font:inherit;color:inherit}
+.scr{position:relative;height:100%;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{background:rgba(36,21,83,.92);border:3px solid var(--gold);border-radius:24px;padding:28px 36px;width:min(620px,100%);display:grid;gap:14px;box-shadow:0 0 40px #b04bff88;text-align:center}
+h1{margin:0;font-family:Georgia,"Palatino Linotype",serif;font-size:40px;letter-spacing:1px;color:var(--gold);text-shadow:0 0 18px #ff7ad9,0 3px 0 #5b2a86}
+p{margin:0;line-height:1.4;color:#d9c9ff}
+.nm2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input,select{padding:12px;border-radius:12px;border:2px solid #6b4fb8;background:#150c36;font-size:20px;width:100%}
+.big{font-size:25px;font-weight:800;padding:16px;border:0;border-radius:16px;color:#2a0f4d;cursor:pointer;background:linear-gradient(135deg,#ffd35c,#ff9b5c);box-shadow:0 5px 0 #a35a1c}
+.big.alt{background:linear-gradient(135deg,#ff9be8,#9b8bff);box-shadow:0 5px 0 #5a3fb0}
+.big:active{transform:translateY(4px);box-shadow:0 1px 0 #0006}
+#game{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:6px;padding:6px}
+.panel{background:var(--panel);border:3px solid #4b3490;border-radius:16px;padding:8px 12px;display:grid;gap:6px;opacity:.7}
+.panel.on{border-color:var(--gold);opacity:1;box-shadow:0 0 22px #ffd35c66}
+.panel.top{transform:rotate(180deg)}
+.hd{display:flex;gap:14px;align-items:center;font-size:21px}.hd b{flex:1;color:var(--gold)}
+.tb{height:10px;border-radius:6px;background:#150c36;overflow:hidden}.tb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7dffb0,#ffd35c)}.tb.low i{background:var(--red)}
+.bd{max-height:27vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.pas{white-space:pre-line;font-size:17px;line-height:1.4;background:#150c36;border-radius:10px;padding:8px 12px;margin-bottom:8px;color:#e8dcff}
+.q{white-space:pre-line;font-size:23px;font-weight:700;line-height:1.3}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-height:54px}
+.panel:not(.on) .ans{display:none}
+.ans button{min-height:54px;font-size:20px;font-weight:600;padding:8px 10px;border-radius:12px;border:3px solid #6b4fb8;background:#34206f;cursor:pointer}
+.ans button:active{background:#5a3fb0}
+.ans .right{background:#1f7a4a;border-color:var(--mint)}.ans .wrong{background:#8a2630;border-color:var(--red)}
+.ans button:disabled{opacity:1}
+#arena{position:relative;min-height:0;overflow:hidden;border-radius:16px;border:3px solid #b04bff;display:flex;align-items:center;justify-content:space-around;
+ background:linear-gradient(#2a1a6e,#6b2f9a 60%,#e0709a 100%)}
+#arena::before{content:"🏰";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);font-size:70px;opacity:.5}
+#arena::after{content:"🌈";position:absolute;left:50%;top:-4px;transform:translateX(-50%);font-size:60px;opacity:.55}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.ft{position:relative;z-index:2;text-align:center;width:36%}
+.emo{font-size:min(15vh,110px);line-height:1.1;display:inline-block;animation:bob 2s ease-in-out infinite;position:relative}
+#e1{animation-delay:.6s}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.hit .emo{animation:hit .5s}
+@keyframes hit{20%{transform:translateX(-14px) rotate(-8deg);filter:brightness(3)}50%{transform:translateX(14px) rotate(8deg)}}
+.hb{height:14px;border-radius:8px;background:#150c36;border:2px solid #fff4;overflow:hidden;margin:0 auto;width:90%}
+.hb i{display:block;height:100%;width:100%;transition:width .5s,background .5s}
+.fn{font-size:17px;font-weight:700;text-shadow:0 2px 4px #000}
+.dmg{position:absolute;left:50%;top:20%;font-size:38px;font-weight:900;color:var(--red);text-shadow:0 2px 0 #000;animation:up 1s forwards;pointer-events:none}
+@keyframes up{to{transform:translateY(-60px);opacity:0}}
+#ban{position:absolute;z-index:4;left:0;right:0;top:50%;text-align:center;font-size:min(8vh,46px);font-weight:900;font-family:Georgia,serif;opacity:0;pointer-events:none;text-shadow:0 3px 0 #000,0 0 18px currentColor}
+#ban.show{animation:pop 1.2s}
+@keyframes pop{0%{opacity:0;transform:translateY(-50%) scale(.3)}20%{opacity:1;transform:translateY(-50%) scale(1.15)}80%{opacity:1;transform:translateY(-50%) scale(1)}100%{opacity:0;transform:translateY(-50%) scale(1)}}
+#mu{position:absolute;z-index:5;right:6px;top:6px;width:44px;height:44px;border-radius:50%;border:2px solid #fff6;background:#0006;font-size:22px}
+.fl{transform:rotate(180deg)}
+.hi{font-size:18px;color:var(--gold)}
+@media (prefers-reduced-motion:reduce){.emo,body::before{animation:none}}
+</style></head><body>
+
+<section id="menu" class="scr"><div class="card">
+ <h1>🦄 Eiken Quest 🐉</h1>
+ <p>Answer Eiken Grade 3 questions to cast magic spells. Correct answers hit the dragon. Keep a streak for combo power!</p>
+ <div class="nm2"><input id="n1" value="Player 1" maxlength="12"><input id="n2" value="Player 2" maxlength="12"></div>
+ <select id="set"><option value="all">All questions (30)</option><option value="vc">Vocabulary, grammar, conversation (20)</option><option value="r">Reading passages (10)</option></select>
+ <button class="big" id="b1">⚔️ Solo Quest</button>
+ <button class="big alt" id="b2">🦄 vs 🐉 Two-Player Duel</button>
+ <p class="hi" id="hi"></p>
+ <p>Two-player: lay the iPad flat. Player 1 sits at the bottom, Player 2 at the top.</p>
+</div></section>
+
+<section id="game" hidden>
+ <div class="panel top" id="pn1"></div>
+ <div id="arena"><canvas id="fx"></canvas>
+  <button id="mu" aria-label="sound">🔊</button><div id="ban"></div>
+  <div class="ft" id="f0"><div class="hb"><i></i></div><div class="emo" id="e0">🦄</div><div class="fn"></div></div>
+  <div class="ft" id="f1"><div class="hb"><i></i></div><div class="emo" id="e1">🐉</div><div class="fn"></div></div>
+ </div>
+ <div class="panel" id="pn0"></div>
+</section>
+
+<section id="end" class="scr" hidden><div class="card">
+ <h1 class="fl" id="w2"></h1><p class="fl" id="s2"></p>
+ <h1 id="w1"></h1><p id="s1"></p>
+ <button class="big" id="again">Play again</button>
+ <button class="big alt" id="home">Change mode</button>
+</div></section>
+
+<script>
+const $=s=>document.querySelector(s);
+const sh=a=>{a=a.slice();for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const PAS={
+A:"Mr. Chen’s Cooking Classes\nAre you interested in traditional Chinese dishes?\nNext March, Evansfield Cultural Center will hold cooking classes for people who want to learn about Chinese recipes. We will invite Mr. Chen as a special teacher.\n• Remember to bring an apron and a notebook.\nPlace: Evansfield Cultural Center\nClasses: (For adults) Fridays, 7:00 p.m. to 9:00 p.m. (For teenagers) Saturdays, 2:00 p.m. to 3:30 p.m.\nAbout the teacher: Mr. Chen is one of the best chefs in our city. He has won some international cooking contests. He was also chosen as Great Young Chef of the Year last year.",
+B:"From: Judy Smith  To: Ann Smith  Date: December 8  Subject: Winter sale\nDear Grandma,\nThank you for giving me a lovely present last month. I really like the wallet! Yesterday, I visited a department store near the station. They were having a winter sale! You said you wanted a brown sweater, right? I looked for one, but I couldn’t find any brown ones. However, I saw a nice scarf and bought it for you! I also bought a coat for myself. Can I bring the scarf to you? Will you be home this Saturday?\nWrite back soon, Judy\n\nFrom: Ann Smith  To: Judy Smith  Subject: Thank you!\nDear Judy,\nI am glad to hear that you like the wallet. I found it at a shopping mall next to the museum. Thank you for the scarf! Yes, I will be home this Saturday, and my old friend Linda will also visit my house that day! I have not seen her since she moved to another city two years ago. Do you remember her? You often met her at my house when you were little. You can see her this Saturday if you come here. By the way, will your mom come with you that day?\nLove, Grandma\n\nFrom: Judy Smith  To: Ann Smith  Subject: Great!\nDear Grandma,\nYes, I remember Linda! She was very kind to me! Linda often told me stories when you were cooking in the kitchen. They were so interesting! I want to meet her, too! But my mom cannot come with me that day because she has to work. I will visit you alone by bus. Yesterday, I also found a new cake shop near the park, so I will buy some cakes for you and Linda before I visit your house.\nSee you soon, Judy",
+C:"Never Too Late\nAnna Mary Robertson Moses, also known as Grandma Moses, was an American artist. She was born in 1860 on a farm in New York. As a girl, Anna worked hard on the farm and took care of her family. She liked to play outside with her brothers in her free time. She also loved making things with her hands. She often enjoyed drawing pictures on paper her father bought for her.\nAnna married Thomas Moses in 1887 and lived on the local farm she loved. Even after Thomas died in 1927, she kept working on her farm with the help of her youngest son. But when she got older, it was hard for her to do some things on the farm because her hands hurt. So, she decided to try painting instead. She was already over seventy-five years old then.\nAnna painted all the things she loved from her farm life. She often painted green fields, snowy winters, and happy people living in nature. Her paintings were so unique and full of happiness that a lot of people wanted to see them. They felt so warm and happy when they saw her works painted in a simple way with many colors.\nAnna kept painting until about 1960. She created more than 1,500 works of art in her life, and her paintings became popular across the country. Even today, many people come to see her paintings in museums. Anna and her paintings show that anyone can try something new at any time in their life."};
+/* type~question~choices~answer number~passage */
+const RAW=[
+"v~A: What do you like to do on weekends, Bob?\nB: I like to ____ at home. I often watch a movie.~move|plan|relax|grow~3",
+"v~A: Your shoes are so ____, John.\nB: I know. I have to clean them.~clever|common|dirty|foolish~3",
+"v~A: What happened to your leg, Bob?\nB: I had an ____. I fell down the stairs this morning.~accident|advice|adult|addition~1",
+"v~A: What is that building?\nB: It’s the library. It’s a ____ of our city.~sand|symbol|condition|bottle~2",
+"v~Mr. Jones went to a nice restaurant with his family. He ____ some cake for dessert.~arrived|ordered|taught|believed~2",
+"v~The tomato soup that Mike made didn’t ____ good. It was too salty.~taste|carry|find|serve~1",
+"v~A: It is a nice day today. Open the ____, John.\nB: OK, Mom.~sentence|stadium|florist|curtain~4",
+"v~I want a computer that is small ____ to put in my backpack.~again|more|never|enough~4",
+"v~A: Why did you ____ away your green sweater?\nB: It was really old.~fall|throw|hope|shop~2",
+"v~On his way home from work, Jack gets ____ the bus before his stop. He likes to walk for 30 minutes after sitting all day.~again|off|up|in~2",
+"v~A: Dad, can you give me a ____ with my new TV? I need to bring it upstairs.\nB: Just a minute.~hand|face|leg|foot~1",
+"v~Ethan lives far ____ school, so he has to take the bus.~along|below|under|from~4",
+"v~Jack finished ____ his room and then went to his friend’s house.~clean|cleaned|cleaning|cleans~3",
+"v~Ken watched TV until twelve o’clock last night. His mother told him ____ to bed earlier.~going|went|to go|goes~3",
+"v~Ellen is good at ____. Her friends enjoy going to her house and eating her delicious food.~cooking|to cook|cooked|cooks~1",
+"c~Boy: I’m planning to go to Paris this summer. ____\nGirl: Yes, it’s a very beautiful place.~Would you like some?|Have you ever been there?|Did you find your bag?|How much are the tickets?~2",
+"c~Man: Why don’t we play tennis together on Saturday?\nWoman: ____ I was thinking the same thing.~Have a nice time.|It’ll be here soon.|That sounds great.|I can’t understand.~3",
+"c~Mother: Samantha, dinner is ready. Come downstairs.\nDaughter: OK, Mom. ____~I’m too busy.|I’ll call you soon.|I’m going tomorrow.|I’ll be there in a minute.~4",
+"c~Wife: You’re not eating your breakfast. ____\nHusband: I’m just not hungry.~Are they your friends?|What’s the matter?|Can you do it alone?|Do you have any?~2",
+"c~Man 1: Excuse me. I think you’re wearing my jacket.\nMan 2: Oh, ____ It looks like mine.~it’s my pleasure.|I decided to go.|I’ll speak to him now.|I’m very sorry.~4",
+"r~What should the members of the classes do?~Bring a notebook.|Wash the dishes after cooking.|Buy Mr. Chen’s recipe book.|Learn to speak Chinese.~1~A",
+"r~Mr. Chen is a chef who ____~gave lessons to students online.|taught teenagers on Saturday mornings.|invited his friends to the cooking classes.|won some cooking contests.~4~A",
+"r~What did Judy do at the department store yesterday?~She bought a coat and a scarf.|She found a nice wallet.|She bought a brown sweater.|She worked as a staff member.~1~B",
+"r~Judy’s grandmother bought the wallet ____~at a shop in the park.|at a shopping mall beside the museum.|at a shop next to her house.|at a department store in Linda’s city.~2~B",
+"r~What did Judy often do when her grandmother was cooking?~She shared a cake with Linda.|She visited a park with her mother.|She listened to Linda’s stories.|She helped her grandmother in the kitchen.~3~B",
+"r~What did Anna like when she was a child?~Drawing on paper.|Taking pictures.|Buying gifts for her father.|Playing games at home.~1~C",
+"r~Why did Anna begin painting?~She had to teach art to her son.|She had a problem with her hands.|She did not want to look old.|She did not enjoy living on her farm.~2~C",
+"r~The paintings Anna created ____~made her much poorer.|made people free.|were sold to farmers.|had a lot of colors.~4~C",
+"r~What did Anna do in her life?~She tried to travel across America.|She invented new colors.|She created many works of art.|She built a famous museum.~3~C",
+"r~What is this story about?~A woman who loved her grandmother.|A popular artist in America.|How to live on a farm.|How to help older people.~2~C"];
+const QS=RAW.map(r=>{const[t,q,c,a,p]=r.split("~"),ch=c.split("|");return{t,q,c:ch,a:ch[a-1],p}});
+const ENM=["Ember the Drake","Frostfang","Stormwing","Shadowscale","Inferno King"];
+
+/* ---------- sound (WebAudio, no files, no speech) ---------- */
+let AC,mute=false,playing=false;
+const tone=(f,d=.15,ty="square",w=0,v=.08)=>{if(mute||!AC)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+w;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)};
+const noise=(d=.5,v=.2)=>{if(mute||!AC)return;const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n);const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=v;s.buffer=b;s.connect(g);g.connect(AC.destination);s.start()};
+const SFX={
+ ok:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.2,"triangle",i*.06)),
+ no:()=>{tone(160,.35,"sawtooth",0,.1);tone(105,.4,"sawtooth",.12,.1)},
+ zap:()=>[1568,1319,1760,2093].forEach((f,i)=>tone(f,.1,"sine",i*.04,.06)),
+ hit:()=>{noise(.5,.22);tone(90,.4,"sine",0,.25)},
+ win:()=>[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.25,"triangle",i*.1,.1)),
+ lose:()=>[392,330,262,196].forEach((f,i)=>tone(f,.4,"sawtooth",i*.2,.07))};
+const SC=[220,262,330,392,330,262,247,294,370,440,370,294];let mi=0;
+setInterval(()=>{if(playing)tone(SC[mi++%12],.45,"triangle",0,.035)},330);
+$("#mu").onclick=()=>{mute=!mute;$("#mu").textContent=mute?"🔇":"🔊"};
+
+/* ---------- particles ---------- */
+const cv=$("#fx"),cx=cv.getContext("2d");let PT=[],PR=[],lt=0;
+function sz(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;cx.setTransform(d,0,0,d,0,0)}
+addEventListener("resize",()=>setTimeout(sz,150));
+const ctr=id=>{const a=$(id).getBoundingClientRect(),b=cv.getBoundingClientRect();return[a.left+a.width/2-b.left,a.top+a.height/2-b.top]};
+const colr=c=>c=="r"?`hsl(${Math.random()*360|0},100%,65%)`:c=="f"?`hsl(${Math.random()*50|0},100%,${50+Math.random()*20|0}%)`:c;
+function burst(x,y,c,n=30,sp=5){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=Math.random()*sp;PT.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c:colr(c),r:2+Math.random()*3})}}
+function shoot(f,t,c,cb){const[x,y]=ctr("#e"+f),[tx,ty]=ctr("#e"+t);PR.push({sx:x,sy:y,tx,ty,t:0,c,cb})}
+function loop(ts){const dt=Math.min(.05,(ts-lt)/1000||0);lt=ts;cx.clearRect(0,0,9999,9999);cx.globalCompositeOperation="lighter";
+ PR=PR.filter(p=>{p.t+=dt/.6;const x=p.sx+(p.tx-p.sx)*p.t,y=p.sy+(p.ty-p.sy)*p.t-Math.sin(Math.min(p.t,1)*Math.PI)*40;
+  burst(x,y,p.c,3,1.5);cx.fillStyle=colr(p.c);cx.beginPath();cx.arc(x,y,12,0,6.28);cx.fill();
+  if(p.t>=1){burst(p.tx,p.ty,p.c,50,8);p.cb();return false}return true});
+ PT=PT.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.08;p.l-=dt*1.4;if(p.l<=0)return false;cx.globalAlpha=p.l;cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.28);cx.fill();return true});
+ cx.globalAlpha=1;requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+/* ---------- panels ---------- */
+const pn=[0,1].map(i=>{const el=$("#pn"+i);el.innerHTML='<div class="hd"><b class="nm"></b><span class="sc"></span><span class="stk"></span></div><div class="tb"><i></i></div><div class="bd"><div class="pas"></div><div class="q"></div></div><div class="ans"></div>';
+ const g=s=>el.querySelector(s);return{el,nm:g(".nm"),sc:g(".sc"),stk:g(".stk"),bar:g(".tb i"),pas:g(".pas"),q:g(".q"),ans:g(".ans")}});
+
+/* ---------- game ---------- */
+let G=null;
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function banner(t,c){const b=$("#ban");b.textContent=t;b.style.color=c;b.classList.remove("show");void b.offsetWidth;b.classList.add("show")}
+function pop(i,d){const e=document.createElement("b");e.className="dmg";e.textContent="-"+d;$("#f"+i).appendChild(e);setTimeout(()=>e.remove(),1000)}
+function hp(){[0,1].forEach(i=>{const b=$("#f"+i+" .hb i"),r=Math.max(0,G.hp[i]/G.max[i]);b.style.width=r*100+"%";b.style.background=`hsl(${r*120},85%,50%)`});
+ $("#f0 .fn").textContent=G.names[0];$("#f1 .fn").textContent=G.n==1?ENM[G.wave%5]+" Lv"+(G.wave+1):G.names[1]}
+function newEnemy(){G.max[1]=Math.min(160,60+20*G.wave);G.hp[1]=G.max[1];$("#e1").style.filter=`hue-rotate(${G.wave*65}deg)`}
+function startGame(n){
+ AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume();
+ const s=$("#set").value,pool=QS.filter(q=>s=="all"||(s=="vc"?q.t!="r":q.t=="r"));
+ const nm=[$("#n1").value.trim()||"Player 1",$("#n2").value.trim()||"Player 2"];LS.set("eq-names",nm);
+ G={n,pool,deck:[],names:nm,hp:[100,100],max:[100,100],sc:[0,0],st:[0,0],cur:0,wave:0,turns:0,q:null,busy:true,over:false,mode:n};
+ $("#e1").textContent="🐉";$("#e1").style.filter="";if(n==1)newEnemy();
+ pn[1].el.hidden=n==1;
+ $("#menu").hidden=$("#end").hidden=true;$("#game").hidden=false;playing=true;
+ setTimeout(sz,60);hp();banner(n==1?"⚔️ Quest begins!":"🦄 vs 🐉 Duel!","#ffd35c");setTimeout(turn,1100);
+}
+function turn(){
+ if(G.over)return;
+ if(!G.deck.length)G.deck=sh(G.pool);
+ const q=G.q=G.deck.pop();G.ch=sh(q.c);G.busy=false;G.t0=Date.now();G.lim=(q.p?45:20)*1000;G.tick=0;
+ for(let i=0;i<G.n;i++){const P=pn[i],on=i==G.cur;
+  P.el.classList.toggle("on",on);P.nm.textContent=G.names[i];P.sc.textContent="⭐ "+G.sc[i];P.stk.textContent=G.st[i]>1?"🔥×"+G.st[i]:"";P.ans.innerHTML="";P.bar.style.width="0";
+  if(on){P.pas.hidden=!q.p;P.pas.textContent=q.p?PAS[q.p]:"";P.q.textContent=q.q;P.q.parentElement.scrollTop=0;
+   G.ch.forEach(c=>{const b=document.createElement("button");b.textContent=c;b.onclick=()=>pick(b,c);P.ans.appendChild(b)})}
+  else{P.pas.hidden=true;P.q.textContent="⏳ "+G.names[G.cur]+" is casting a spell…"}}
+ hp();
+}
+function reveal(){[...pn[G.cur].ans.children].forEach(x=>{x.disabled=true;if(x.textContent==G.q.a)x.classList.add("right")})}
+function pick(b,c){if(G.busy)return;G.busy=true;reveal();const ok=c==G.q.a;if(!ok)b.classList.add("wrong");resolve(ok)}
+function resolve(ok){
+ const i=G.cur,left=Math.max(0,G.lim-(Date.now()-G.t0));let from,to,dmg;
+ if(ok){G.st[i]++;dmg=20+5*Math.min(G.st[i]-1,4);G.sc[i]+=100+25*(G.st[i]-1)+Math.round(left/1000*3);SFX.ok();
+  banner(G.st[i]>2?"🔥 COMBO ×"+G.st[i]+"!":"✨ Correct!","#7dffb0");from=i;to=1-i;pn[i].sc.textContent="⭐ "+G.sc[i]}
+ else{G.st[i]=0;SFX.no();banner(left?"💨 Miss!":"⌛ Time’s up!","#ff6b6b");
+  if(G.n>1)return void setTimeout(next,1700);from=1;to=0;dmg=25}
+ setTimeout(()=>{SFX.zap();shoot(from,to,from?"f":"r",()=>{SFX.hit();G.hp[to]=Math.max(0,G.hp[to]-dmg);pop(to,dmg);hp();
+  const f=$("#f"+to);f.classList.add("hit");setTimeout(()=>f.classList.remove("hit"),500);setTimeout(after,1100)})},500);
+}
+function after(){
+ if(G.n==1){
+  if(G.hp[0]<=0)return end();
+  if(G.hp[1]<=0){G.wave++;G.sc[0]+=200*G.wave;G.hp[0]=Math.min(100,G.hp[0]+20);newEnemy();SFX.win();banner("🐉 Dragon defeated!","#ffd35c");hp();return void setTimeout(turn,1600)}
+  return turn();
+ }
+ if(G.hp[0]<=0||G.hp[1]<=0)return end();
+ next();
+}
+function next(){if(G.over)return;if(G.n>1){if(++G.turns>=24)return end();G.cur=1-G.cur}turn()}
+function end(){
+ G.over=true;G.q=null;playing=false;let w1,w2,s;
+ if(G.n==1){const hi=Math.max(LS.get("eq-hi")||0,G.sc[0]);LS.set("eq-hi",hi);SFX.lose();
+  w1="💀 The dragons win!";s=`${G.names[0]}: ${G.sc[0]} points · ${G.wave} dragon${G.wave==1?"":"s"} defeated · Best: ${hi}`;$("#w2").textContent=$("#s2").textContent="";}
+ else{const w=G.hp[0]<=0?1:G.hp[1]<=0?0:G.hp[0]!=G.hp[1]?(G.hp[0]>G.hp[1]?0:1):G.sc[0]==G.sc[1]?-1:(G.sc[0]>G.sc[1]?0:1);
+  SFX.win();w1=w<0?"🤝 It’s a draw!":`🏆 ${G.names[w]} wins!`;
+  s=`🦄 ${G.names[0]}: ${G.sc[0]} points · 🐉 ${G.names[1]}: ${G.sc[1]} points`;
+  $("#w2").textContent=w1;$("#s2").textContent=s}
+ $("#w1").textContent=w1;$("#s1").textContent=s;
+ document.querySelectorAll(".fl").forEach(e=>e.hidden=G.n==1);
+ setTimeout(()=>{$("#game").hidden=true;$("#end").hidden=false},900);
+}
+setInterval(()=>{if(!G||G.over||G.busy||!G.q)return;
+ const l=G.lim-(Date.now()-G.t0),P=pn[G.cur],s=Math.ceil(l/1000);
+ P.bar.style.width=Math.max(0,l/G.lim*100)+"%";P.bar.parentElement.classList.toggle("low",l<6000);
+ if(l<5000&&l>0&&G.tick!=s){G.tick=s;tone(880,.06)}
+ if(l<=0){G.busy=true;reveal();resolve(false)}},100);
+
+$("#b1").onclick=()=>startGame(1);$("#b2").onclick=()=>startGame(2);
+$("#again").onclick=()=>startGame(G.n);
+$("#home").onclick=()=>{$("#end").hidden=true;$("#menu").hidden=false;showHi()};
+function showHi(){const h=LS.get("eq-hi");$("#hi").textContent=h?"🏅 Solo best score: "+h:""}
+const nm=LS.get("eq-names");if(Array.isArray(nm)){$("#n1").value=nm[0];$("#n2").value=nm[1]}
+showHi();document.addEventListener("gesturestart",e=>e.preventDefault());
+</script></body></html>
